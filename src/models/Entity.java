@@ -12,16 +12,16 @@ public abstract class Entity {
     private double baseEvasion;
     private boolean alive;
 
-    private final double talentoVita;
-    private final int BASE_HP_MAX = 80;
-
+    private final double hpTalent;
+    
+    private static final int BASE_HP_MAX = 80;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
-    private static final int BASE_DMG = 10;
-    private static final double BASE_EVD = 0.0;
+    private static final int DEFAULT_DAMAGE = 10;
+    private static final double DEFAULT_EVASION = 0.0;
 
-    public static double rollaTalentoVita (double step) { //lo scaling del calcolo, ogni +1 = 0.10, 0.20 ecc.
+    public static double rollHpTalent (double step) { //lo scaling del calcolo, ogni +1 = 0.10, 0.20 ecc.
         int tiro = Dice.roll(10);
         double modificatore = 0.0;
 
@@ -88,59 +88,61 @@ public abstract class Entity {
     public void setAlive(boolean alive) {
         this.alive = alive;
     }
-    public int getLIV_CAP() {
-        return LIV_CAP;
+    public double getHpTalent() {
+        return hpTalent;
     }
-    public int getBASE_HP_MAX() {
+
+    public int getBaseHpMax() { //quello overridato dalle figlie con le proprie statistiche
         return BASE_HP_MAX;
     }
-    public double getTalentoVita() {
-        return talentoVita;
+
+    public static int getLivCap() {
+        return LIV_CAP;
     }
-    public static double getMAX_EVASION() {
+    public static double getMaxEvasion() {
         return MAX_EVASION;
     }
-    public static double getMIN_EVASION() {
+    public static double getMinEvasion() {
         return MIN_EVASION;
     }
-    public static int getBASE_DMG() {
-        return BASE_DMG;
+    public static int getDefaultDamage() {
+        return DEFAULT_DAMAGE;
     }
-    public static double getBASE_EVD() {
-        return BASE_EVD;
+    public static double getDefaultEvasion() {
+        return DEFAULT_EVASION;
     }
 
 
     //Constructor chain
     public Entity (String name, int liv, double step, int baseDamage, double baseEvasion) {
-        if (step > 0.0) talentoVita = rollaTalentoVita(step);
-        else talentoVita = 1.0;
+        if (step > 0.0) hpTalent = rollHpTalent(step);
+        else hpTalent = 1.0;
         this.name = name;
         setLiv(liv);
-        this.hpMax = Math.max(1, (int) Math.round(hpCurve(this.liv)*talentoVita)); //min 1 hpMax, a prescindere dalle riduzioni
+        this.hpMax = Math.max(1, (int) Math.round(hpCurve(this.liv)*hpTalent)); //min 1 hpMax, a prescindere dalle riduzioni
         this.hp = this.hpMax;
         this.baseDamage = baseDamage;
-        this.baseEvasion = baseEvasion;                                                  
+        setBaseEvasion(baseEvasion);                                                  
         this.alive = true;                                   
     }
     public Entity(String name, int liv, int baseDamage, double baseEvasion) {
         this(name,liv, 0.0, baseDamage, baseEvasion);
     }
     public Entity(String name, int liv, double step) {
-        this(name, liv, step, BASE_DMG, BASE_EVD);
+        this(name, liv, step, DEFAULT_DAMAGE, DEFAULT_EVASION);
     }
     public Entity (String name, double step) {
-        this(name, 1, step, BASE_DMG, BASE_EVD);
+        this(name, 1, step, DEFAULT_DAMAGE, DEFAULT_EVASION);
     }
     public Entity(String name, int liv) {
-        this(name,liv, 0.0, BASE_DMG, BASE_EVD);
+        this(name,liv, 0.0, DEFAULT_DAMAGE, DEFAULT_EVASION);
     }
     public Entity (String name) {
         this(name,1);
     }
     
     public int hpCurve (int liv) {
-        return (int) (getBASE_HP_MAX() * Math.pow(liv, 1.5));
+        return (int) (getBaseHpMax() * Math.pow(liv, 1.5));
     }
 
     public void takeDamage (int dmg) {

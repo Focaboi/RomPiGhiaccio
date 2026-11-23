@@ -38,14 +38,14 @@ public abstract class Hero extends Entity implements Trainable {
     }
 
     //Constructor chain
-    public Hero(String name, int liv, double step, int baseDamage, double baseEvasion) {
-        super(name, liv, step, baseDamage, baseEvasion);
+    public Hero(String name, int liv, double step, int baseDamage, double baseEvd) {
+        super(name, liv, step, baseDamage, baseEvd);
         this.inventory = new Inventory();
         this.xp = 0;
         this.xpCeil = xpCurve(this.getLiv());
     }
     public Hero(String name, int liv, double step) {
-        this(name, liv, step, getBASE_DMG(),getBASE_EVD());
+        this(name, liv, step, getDefaultDamage(),getDefaultEvasion());
     }
     public Hero (String name, double step) {
         this(name, 1, step);
@@ -92,19 +92,19 @@ public abstract class Hero extends Entity implements Trainable {
     public void gainXp (int xp) {
         setXp(getXp() + xp);
         while (getXp() >= getXpCeil()) {
-            if (getLiv() >= getLIV_CAP()) break;
+            if (getLiv() >= getLivCap()) break;
             levelUp();
         }
     }
 
     public void levelUp () {
-        if (getLiv() >= getLIV_CAP()) return;
+        if (getLiv() >= getLivCap()) return;
 
         int newLiv = getLiv() + 1;
     
         System.out.println(getName()+" sale di livello.");
         setLiv(newLiv);
-        setHpMax((int) Math.round(hpCurve(newLiv)*getTalentoVita())); // levelup NON cura il pg
+        setHpMax((int) Math.round(hpCurve(newLiv)*getHpTalent())); // levelup NON cura il pg
         setXpCeil(xpCurve(newLiv));
     }
     

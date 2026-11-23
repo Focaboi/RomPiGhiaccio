@@ -18,7 +18,7 @@ public class Warrior extends Hero{
 
     @Override
     public void train () {
-        String messaggio = (this.getLiv() + 1)> getLIV_CAP() ?
+        String messaggio = (this.getLiv() + 1)> getLivCap() ?
         "Questo "+ this.getClass().getSimpleName() + " ha già raggiunto il massimo del suo potenziale\n"                :
         this.getClass().getSimpleName() + " brandisce la sua spada concentrandosi sulla propria tecnica\n+1 livello!\n" ;
 

@@ -18,7 +18,7 @@ public class Archer extends Hero {
 
     @Override
     public void train() {
-        String messaggio = (this.getLiv() + 1) > getLIV_CAP()
+        String messaggio = (this.getLiv() + 1) > getLivCap()
                 ? "Questo " + this.getClass().getSimpleName() + " ha già raggiunto il massimo del suo potenziale\n"
                 : this.getClass().getSimpleName() + " train la propria mira con dei bersagli sul muro\n+1 livello!\n";
 
