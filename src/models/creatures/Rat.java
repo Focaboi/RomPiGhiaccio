@@ -12,10 +12,10 @@ public class Rat extends Entity {
     public static double getStepRat() {
         return STEP_RAT;
     }
-    public static int getRatBaseDmg () {
+    public static int getRatDefaultDamage () {
         return RAT_DEFAULT_DAMAGE;
     }
-    public static  double getRatBaseEvd () {
+    public static  double getRatDefaultEvasion () {
         return RAT_DEFAULT_EVASION;
     }
     @Override
@@ -28,13 +28,13 @@ public class Rat extends Entity {
         super(name, liv, step, baseDamage, baseEvd);
     }
     public Rat(String name, int liv, double step) {
-        this(name, liv, step, getRatBaseDmg(), getRatBaseEvd());
+        this(name, liv, step, getRatDefaultDamage(), getRatDefaultEvasion());
     }
     public Rat(String name, double step) {
         this(name, 1, step);
     }
     public Rat(int liv, double step) {
-        this("Ratto", liv, step, getDefaultDamage(), getDefaultEvasion());
+        this("Ratto", liv, step, getRatDefaultDamage(), getRatDefaultEvasion());
     }
     public Rat(double step) {
         this("Ratto", 1, step);
