@@ -13,8 +13,8 @@ public abstract class Entity {
     private boolean alive;
 
     private final double talentoVita;
+    private final int BASE_HP_MAX = 80;
 
-    private static final int BASE_HP_MAX = 80;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
@@ -88,7 +88,6 @@ public abstract class Entity {
     public void setAlive(boolean alive) {
         this.alive = alive;
     }
-
     public int getLIV_CAP() {
         return LIV_CAP;
     }
@@ -141,7 +140,7 @@ public abstract class Entity {
     }
     
     public int hpCurve (int liv) {
-        return (int) (BASE_HP_MAX * Math.pow(liv, 1.5));
+        return (int) (getBASE_HP_MAX() * Math.pow(liv, 1.5));
     }
 
     public void takeDamage (int dmg) {

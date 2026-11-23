@@ -18,7 +18,8 @@ public class Rat extends Entity {
     public static double getRAT_BASE_EVD() {
         return RAT_BASE_EVD;
     }
-    public static int getRAT_BASE_HP() {
+    @Override
+    public int getBASE_HP_MAX() {
         return RAT_BASE_HP;
     }
 
