@@ -10,10 +10,10 @@ public class Druid extends Hero {
         this(name, 1, step);
     }
     public Druid (String name, int liv) {
-        this(name,liv, getStepHpHeroes());
+        this(name,liv, getStep());
     }
     public Druid (String name) {
-        this(name,1, getStepHpHeroes());
+        this(name,1, getStep());
     }
 
     @Override

@@ -10,10 +10,10 @@ public class Archer extends Hero {
         this(name, 1, step);
     }
     public Archer(String name, int liv) {
-        this(name,liv, getStepHpHeroes());
+        this(name,liv, getStep());
     }
     public Archer (String name) {
-        this(name,1, getStepHpHeroes());
+        this(name,1, getStep());
     }
 
     @Override

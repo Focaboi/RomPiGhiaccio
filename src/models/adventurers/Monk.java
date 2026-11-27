@@ -10,10 +10,10 @@ public class Monk extends Hero {
         this(name, 1, step);
     }
     public Monk (String name, int liv) {
-        this(name,liv, getStepHpHeroes());
+        this(name,liv, getStep());
     }
     public Monk (String name) {
-        this(name,1, getStepHpHeroes());
+        this(name,1, getStep());
     }
 
      @Override
