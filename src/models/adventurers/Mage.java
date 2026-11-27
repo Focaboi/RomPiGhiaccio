@@ -10,10 +10,10 @@ public class Mage extends Hero {
         this(name, 1, step);
     }
     public Mage (String name, int liv) {
-        this(name,liv, getStep());
+        this(name,liv, 0);
     }
     public Mage (String name) {
-        this(name,1, getStep());
+        this(name,1, 0);
     }
 
      @Override

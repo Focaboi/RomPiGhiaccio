@@ -14,12 +14,12 @@ public abstract class Hero extends Entity implements Trainable {
     private final Inventory inventory;
     
 
-    private static final double STEP_HP_HEROES = 0.075;
+    private static final double STEP_HEROES = 0.075;
     private static final int BASE_XP_REQ = 100;
 
     
-    public static double getStep() {
-        return STEP_HP_HEROES;
+    public static double getStepHeroes() {
+        return STEP_HEROES;
     }
     public Inventory getInventory() {
         return inventory;
@@ -51,10 +51,10 @@ public abstract class Hero extends Entity implements Trainable {
         this(name, 1, step);
     }
     public Hero(String name, int liv) {
-        this(name,liv, getStep());
+        this(name,liv, 0);
     }
     public Hero (String name) {
-        this(name,1, getStep());
+        this(name,1, 0);
     }
     
 
