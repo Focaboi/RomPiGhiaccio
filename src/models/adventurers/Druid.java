@@ -15,14 +15,4 @@ public class Druid extends Hero {
     public Druid (String name) {
         this(name,1, 0);
     }
-
-    @Override
-    public void train () {
-        String messaggio = (this.getLiv() + 1)> getLivCap() ?
-        "Questo "+ this.getClass().getSimpleName() + " ha già raggiunto il massimo del suo potenziale\n"                :
-        this.getClass().getSimpleName() + " rinforza il suo legame con terra, piante e animali\n+1 livello!\n" ;
-
-        System.out.println(messaggio);
-        this.setLiv(this.getLiv() + 1);
-    }
 }

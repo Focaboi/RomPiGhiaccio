@@ -111,7 +111,7 @@ public abstract class Hero extends Entity implements Trainable {
     @Override
     public void train () {
         int xp = (int)(getXp()*trainMult);
-        System.out.println("hai ottenuto "+ xp +" xp");
+        System.out.println(getName() + " ha ottenuto "+ xp +" xp");
         gainXp(xp);
     }
 }
