@@ -1,5 +1,6 @@
 ## Impellente
-- [ ] Definire statistiche core, STR, DEX, INT, WIS, [CHA] mutabili e distinguibili da quelli risultanti al netto di oggetti, buff, condizioni.
+- [ ] Definire statistiche core, Stats, dipendenza di Entity STR, DEX, INT, CHA, affinità a NATURA, SPIRITI e COSMO;(potenziali divinità) mutabili e distinguibili da quelli risultanti al netto di oggetti, buff, condizioni.
+- [ ] Action, descrivono funzionamento di singole azioni, hanno una gerarchia (piromanzia -> palla di fuoco)
 - [ ] Progettare un primo prototipo di `BattleManager` basato sull'ordine di turno (statistica Velocità / DEX)
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
