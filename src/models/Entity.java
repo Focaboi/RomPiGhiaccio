@@ -18,7 +18,13 @@ public abstract class Entity {
 
     private final double hpTalent;
     
-    private static final int BASE_HP_MAX = 80;
+    private static final int DEFAULT_STRENGTH = 0;
+    private static final int DEFAULT_DEXTERITY = 0;
+    private static final int DEFAULT_INTELLIGENCE = 0;
+    private static final int DEFAULT_NATURE = 0;
+    private static final int DEFAULT_SPIRIT = 0;
+    private static final int DEFAULT_COSMOS = 0;
+    private static final int BASE_HP_MAX = 10;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
@@ -95,8 +101,15 @@ public abstract class Entity {
     public double getHpTalent() {
         return hpTalent;
     }
+    public Attributes getAttributes() {
+        return attributes;
+    }
+    public Affinities getAffinities() {
+        return affinities;
+    }
 
-    public int getBaseHpMax() { //quello overridato dalle figlie con le proprie statistiche
+    //Overridato per consentire ad ogni figlio di avere i propri parametri default
+    public int getBaseHpMax() {
         return BASE_HP_MAX;
     }
 
@@ -118,36 +131,29 @@ public abstract class Entity {
 
 
     //Constructor chain
-    public Entity (String name, int liv, double step, int baseDamage, double baseEvasion, int strength, int dexterity, int intelligence, int nature, int spirit, int cosmos) {
+    public Entity (String name, int liv, double step, Attributes attributes, Affinities affinities) {
         if (step > 0.0) hpTalent = rollHpTalent(step);
         else hpTalent = 1.0;
         this.name = name;
         setLiv(liv);
         this.hpMax = Math.max(1, (int) Math.round(hpCurve(this.liv)*hpTalent)); //min 1 hpMax, a prescindere dalle riduzioni
         this.hp = this.hpMax;
-        this.baseDamage = baseDamage;
-        setBaseEvasion(baseEvasion);                                                  
+        this.attributes = new Attributes(attributes.getBaseStrength(), attributes.getBaseDexterity(), attributes.getBaseIntelligence());
+        this.affinities = new Affinities(affinities.getBaseNature(), affinities.getBaseSpirit(), affinities.getBaseCosmos());                               
+        this.baseDamage = getDefaultDamage()*(1 + (getAttributes().getBaseStrength()/5));
+        setBaseEvasion(getDefaultEvasion() + (getAttributes().getBaseDexterity()*0.05));                                                  
         this.alive = true;
-        this.attributes = new Attributes(strength, dexterity, intelligence);
-        this.affinities = new Affinities(nature, spirit, cosmos);                               
-    }
-    public Entity(String name, int liv, int baseDamage, double baseEvasion) {
-        this(name,liv, 0.0, baseDamage, baseEvasion, 0, 0, 0, 0, 0, 0);
     }
     public Entity(String name, int liv, double step) {
-        this(name, liv, step, DEFAULT_DAMAGE, DEFAULT_EVASION, 0, 0, 0, 0, 0, 0);
-    }
-    public Entity(String name, int liv, int strength, int dexterity, int intelligence) {
-        this(name,liv, 0.0, DEFAULT_DAMAGE, DEFAULT_EVASION, strength, dexterity, intelligence, 0, 0, 0);
-    }
-    public Entity (String name, double step) {
-        this(name, 1, step, DEFAULT_DAMAGE, DEFAULT_EVASION, 0, 0, 0, 0, 0, 0);
+        this(name,liv, step, 
+            new Attributes(DEFAULT_STRENGTH, DEFAULT_DEXTERITY, DEFAULT_INTELLIGENCE),
+            new Affinities(DEFAULT_NATURE, DEFAULT_SPIRIT, DEFAULT_COSMOS));
     }
     public Entity(String name, int liv) {
-        this(name,liv, 0.0, DEFAULT_DAMAGE, DEFAULT_EVASION, 0, 0, 0, 0, 0, 0);
+        this(name, liv, 0.0);
     }
-    public Entity (String name) {
-        this(name,1);
+    public Entity(String name) {
+        this(name, 1);
     }
     
     public int hpCurve (int liv) {

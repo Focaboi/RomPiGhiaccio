@@ -1,8 +1,17 @@
 package models.creatures;
 
 import models.Entity;
+import models.stats.Affinities;
+import models.stats.Attributes;
 
 public class Rat extends Entity {
+
+    private static final int DEFAULT_RAT_STRENGTH = 0;
+    private static final int DEFAULT_RAT_DEXTERITY = 2;
+    private static final int DEFAULT_RAT_INTELLIGENCE = 0;
+    private static final int DEFAULT_RAT_NATURE = 2;
+    private static final int DEFAULT_RAT_SPIRIT = -1;
+    private static final int DEFAULT_RAT_COSMOS = 0;
 
     private static final double STEP_RAT = 0.375; // un ratto può arrivare ad avere +- 150% di vita base
     private static final int RAT_DEFAULT_DAMAGE = 12;
@@ -24,32 +33,18 @@ public class Rat extends Entity {
     }
 
     // Constructor chain
-    public Rat(String name, int liv, double step, int baseDamage, double baseEvd) {
-        super(name, liv, step, baseDamage, baseEvd);
+    public Rat (String name, int liv, double step, Attributes attributes, Affinities affinities) {
+        super(name, liv, step, attributes, affinities);
     }
-    public Rat(String name, int liv, double step) {
-        this(name, liv, step, getRatDefaultDamage(), getRatDefaultEvasion());
+    public Rat (String name, int liv, double step) {
+        this(name, liv, step,
+            new Attributes(DEFAULT_RAT_STRENGTH, DEFAULT_RAT_DEXTERITY, DEFAULT_RAT_INTELLIGENCE),
+            new Affinities(DEFAULT_RAT_NATURE, DEFAULT_RAT_SPIRIT, DEFAULT_RAT_COSMOS));
     }
-    public Rat(String name, double step) {
-        this(name, 1, step);
+    public Rat (String name, int liv) {
+        this(name, liv, 0.0);
     }
-    public Rat(int liv, double step) {
-        this("Ratto", liv, step, getRatDefaultDamage(), getRatDefaultEvasion());
-    }
-    public Rat(double step) {
-        this("Ratto", 1, step);
-    }
-
-    public Rat(String name, int liv) {
-        this(name, liv, getStepRat());
-    }
-    public Rat(String name) {
-        this(name, 1, getStepRat());
-    }
-    public Rat(int liv) {
-        this("Ratto", liv, getStepRat());
-    }
-    public Rat() {
-        this("Ratto", 1, getStepRat());
+    public Rat (String name) {
+        this(name, 1);
     }
 }

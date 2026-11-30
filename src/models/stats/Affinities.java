@@ -5,21 +5,8 @@ public class Affinities {
     private int baseSpirit;
     private int baseCosmos;
     
-    private final int DEFAULT_NATURE = 0;
-    private final int DEFAULT_SPIRIT = 0;
-    private final int DEFAULT_COSMOS = 0;
     private static final int MAX_AFFINITY = 20;
     private static final int MIN_AFFINITY = -20;
-
-    public int getDefaultNature() {
-        return DEFAULT_NATURE;
-    }
-    public int getDefaultSpirit() {
-        return DEFAULT_SPIRIT;
-    }
-    public int getDefaultCosmos() {
-        return DEFAULT_COSMOS;
-    }
 
     public int getBaseNature() {
         return baseNature;
@@ -70,10 +57,5 @@ public class Affinities {
         setBaseNature(nature);
         setBaseSpirit(spirit);
         setBaseCosmos(cosmos);
-    }
-    public Affinities () {
-        setBaseNature(getDefaultNature());
-        setBaseSpirit(getDefaultSpirit());
-        setBaseCosmos(getDefaultCosmos());
     }
 }
