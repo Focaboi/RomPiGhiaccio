@@ -1,6 +1,8 @@
 package models;
 
 import combat.BattleUtils;
+import models.stats.Affinities;
+import models.stats.Attributes;
 import utility.Dice;
 
 public abstract class Entity {
@@ -11,6 +13,8 @@ public abstract class Entity {
     private int baseDamage;
     private double baseEvasion;
     private boolean alive;
+    private Attributes attributes;
+    private Affinities affinities;
 
     private final double hpTalent;
     
@@ -114,7 +118,7 @@ public abstract class Entity {
 
 
     //Constructor chain
-    public Entity (String name, int liv, double step, int baseDamage, double baseEvasion) {
+    public Entity (String name, int liv, double step, int baseDamage, double baseEvasion, int strength, int dexterity, int intelligence, int nature, int spirit, int cosmos) {
         if (step > 0.0) hpTalent = rollHpTalent(step);
         else hpTalent = 1.0;
         this.name = name;
@@ -123,19 +127,24 @@ public abstract class Entity {
         this.hp = this.hpMax;
         this.baseDamage = baseDamage;
         setBaseEvasion(baseEvasion);                                                  
-        this.alive = true;                                   
+        this.alive = true;
+        this.attributes = new Attributes(strength, dexterity, intelligence);
+        this.affinities = new Affinities(nature, spirit, cosmos);                               
     }
     public Entity(String name, int liv, int baseDamage, double baseEvasion) {
-        this(name,liv, 0.0, baseDamage, baseEvasion);
+        this(name,liv, 0.0, baseDamage, baseEvasion, 0, 0, 0, 0, 0, 0);
     }
     public Entity(String name, int liv, double step) {
-        this(name, liv, step, DEFAULT_DAMAGE, DEFAULT_EVASION);
+        this(name, liv, step, DEFAULT_DAMAGE, DEFAULT_EVASION, 0, 0, 0, 0, 0, 0);
+    }
+    public Entity(String name, int liv, int strength, int dexterity, int intelligence) {
+        this(name,liv, 0.0, DEFAULT_DAMAGE, DEFAULT_EVASION, strength, dexterity, intelligence, 0, 0, 0);
     }
     public Entity (String name, double step) {
-        this(name, 1, step, DEFAULT_DAMAGE, DEFAULT_EVASION);
+        this(name, 1, step, DEFAULT_DAMAGE, DEFAULT_EVASION, 0, 0, 0, 0, 0, 0);
     }
     public Entity(String name, int liv) {
-        this(name,liv, 0.0, DEFAULT_DAMAGE, DEFAULT_EVASION);
+        this(name,liv, 0.0, DEFAULT_DAMAGE, DEFAULT_EVASION, 0, 0, 0, 0, 0, 0);
     }
     public Entity (String name) {
         this(name,1);
