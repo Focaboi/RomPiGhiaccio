@@ -5,8 +5,8 @@ public class Affinities {
     private int baseSpirit;
     private int baseCosmos;
     
-    private static final int MAX_AFFINITY = 20;
-    private static final int MIN_AFFINITY = -20;
+    private static final int MAX_AFFINITY = 23;
+    private static final int MIN_AFFINITY = -23;
 
     public int getBaseNature() {
         return baseNature;
