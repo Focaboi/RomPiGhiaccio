@@ -3,15 +3,11 @@ package models.actions.core;
 import combat.BattleUtils;
 import models.Entity;
 import models.actions.Action;
-import models.stats.AffinityRequirement;
-import models.stats.AttributeRequirement;
 
 public class BaseAttack extends Action {
 
     private static final int DEFAULT_CD = 20;
     private static final int DEFAULT_CAST_TIME = 50;
-    private static final AttributeRequirement DEFAULT_ATT_REQ = new AttributeRequirement(0,0,0);
-    private static final AffinityRequirement DEFAULT_AFF_REQ = new AffinityRequirement(0, 0, 0);
 
     @Override
     public int getCastTime () {
@@ -27,7 +23,7 @@ public class BaseAttack extends Action {
     }
 
     public BaseAttack () {
-        super( DEFAULT_CD, DEFAULT_CAST_TIME, DEFAULT_ATT_REQ, DEFAULT_AFF_REQ);
+        super( DEFAULT_CD, DEFAULT_CAST_TIME, null, null);
     }
 
     public void act (Entity target) {

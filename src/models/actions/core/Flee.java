@@ -1,7 +1,34 @@
 package models.actions.core;
 
+import java.util.List;
+
+import models.Entity;
 import models.actions.Action;
+import utility.Dice;
 
 public class Flee extends Action {
     
+    private static final int DEFAULT_CD = MIN_TIME_DELAY;
+    private static final int DEFAULT_CAST_TIME = 200;
+
+    public static final int DEX_GAP_SUCCESS = 5; //per scappare sicuramente
+
+    @Override
+    public int getCastTime () {
+        int t = DEFAULT_CAST_TIME;
+        int dex = getOwner().getAttributes().getDexterity();
+        return Math.max((int)(2.5*t -(0.2*t*dex)),MIN_TIME_DELAY);
+    }  
+
+    public Flee () {
+        super(DEFAULT_CD, DEFAULT_CAST_TIME, null, null);
+    }
+    
+    boolean act (List<Entity> enemies) {
+        int diff = 0, gap = 0;
+        for (Entity e : enemies) diff += e.getAttributes().getDexterity();
+        gap = getOwner().getAttributes().getDexterity() - diff;
+        int success = Math.max(1, Math.min(101, 51 + (gap * 10)));
+        return (Dice.roll(100) >= success);
+    }
 }
