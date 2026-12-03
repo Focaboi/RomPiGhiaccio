@@ -1,10 +1,12 @@
 package models;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import models.actions.Action;
 import models.actions.core.BaseAttack;
+import models.actions.core.Flee;
 import models.stats.Affinities;
 import models.stats.Attributes;
 import utility.Dice;
@@ -111,6 +113,9 @@ public abstract class Entity {
     }
     public Affinities getAffinities() {
         return affinities;
+    }
+    public Map<String, Action> getActions () {
+        return Collections.unmodifiableMap(actions);
     }
 
     //Overridato per consentire ad ogni figlio di avere i propri parametri default

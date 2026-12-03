@@ -1,7 +1,6 @@
 ## Impellente
-- [ ] Introdurre lista Azioni (mappa, con key = tipi concreti) in Entity per composizione
 - [ ] introdurre flee e evade (?)
-- [ ] Progettare un primo prototipo di `BattleManager` basato sull'ordine di turno (statistica Velocità / DEX)
+- [ ] Progettare un primo prototipo di `BattleManager` che gestisce tempi e lista di Combat events, magari ritornanti da actions
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
 
