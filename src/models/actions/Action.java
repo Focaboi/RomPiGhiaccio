@@ -1,7 +1,7 @@
 package models.actions;
 
 import models.Entity;
-import models.stats.Affinities;
+import models.stats.AffinityRequirement;
 import models.stats.AttributeRequirement;
 
 abstract public class Action {
@@ -10,12 +10,12 @@ abstract public class Action {
     private int castTime;
     private int ctResidual;
     private AttributeRequirement attributeReq;
-    private Affinities affinityReq;
+    private AffinityRequirement affinityReq;
     private Entity owner = null;
 
     public static final int MIN_TIME_DELAY = 1;
 
-    public int getCooldown(Entity owner) {
+    public int getCooldown() {
         return cooldown;
     }
     public void setCooldown(int cooldown) {
@@ -23,7 +23,7 @@ abstract public class Action {
             this.cooldown = MIN_TIME_DELAY;
         else this.cooldown = cooldown;
     }
-    public int getCastTime(Entity owner) {
+    public int getCastTime() {
         return castTime;
     }
     public void setCastTime(int castTime) {
@@ -59,17 +59,17 @@ abstract public class Action {
             );
         }
     }
-    public Affinities getAffinityReq() {
+    public AffinityRequirement getAffinityReq() {
         return affinityReq;
     }
-    public void setAffinityReq(Affinities affinityReq) {
+    public void setAffinityReq(AffinityRequirement affinityReq) {
         if (affinityReq == null) {
             this.affinityReq = null; //azioni che prescindono dall'affinità
         } else {
-            this.affinityReq = new Affinities(
-                affinityReq.getBaseNature(),
-                affinityReq.getBaseSpirit(),
-                affinityReq.getBaseCosmos()
+            this.affinityReq = new AffinityRequirement(
+                affinityReq.getNature(),
+                affinityReq.getSpirit(),
+                affinityReq.getCosmos()
             );
         }
     }
@@ -81,11 +81,11 @@ abstract public class Action {
         this.owner = owner;
     }
     public void initializeOwner(Entity owner) throws IllegalStateException {
-        if (owner == null) setOwner(owner);
+        if (this.owner == null && owner != null) setOwner(owner);
         else throw new IllegalStateException();
     }
 
-    public Action(int cooldown, int castTime, AttributeRequirement attributeReq, Affinities affinityReq) {
+    public Action(int cooldown, int castTime, AttributeRequirement attributeReq, AffinityRequirement affinityReq) {
         setCooldown(cooldown);
         setCastTime(castTime);
         setAttributeReq(attributeReq);

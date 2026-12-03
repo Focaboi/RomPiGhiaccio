@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import models.actions.Action;
-import models.actions.BaseAttack;
+import models.actions.core.BaseAttack;
 import models.stats.Affinities;
 import models.stats.Attributes;
 import utility.Dice;
