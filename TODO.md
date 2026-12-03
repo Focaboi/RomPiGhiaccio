@@ -1,6 +1,6 @@
 ## Impellente
-- [ ] NATURA, SPIRITI e COSMO;(potenziali divinità) mutabili e distinguibili da quelli risultanti al netto di oggetti, buff, condizioni.
-- [ ] Action, descrivono funzionamento di singole azioni, hanno una gerarchia (piromanzia -> palla di fuoco)
+- [ ] Introdurre lista Azioni (mappa, con key = tipi concreti) in Entity per composizione
+- [ ] introdurre flee e evade (?)
 - [ ] Progettare un primo prototipo di `BattleManager` basato sull'ordine di turno (statistica Velocità / DEX)
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 

@@ -12,12 +12,12 @@ public class BattleUtils {
         int t = 0;
         int result;
         while (a.isAlive() && b.isAlive()) {
-            if (!a.isBusy()) a.act();
-            if (!b.isBusy()) b.act();
+            if (!a.isBusy()) a.choose();
+            if (!b.isBusy()) b.choose();
             t = (a == Math.min(a.residual(), b.residual())) ? a : b;
             timePass(t);
-            if (a.residual() == 0) execute(a);
-            if (b.residual() == 0) execute(b);
+            if (a.residual() == 0) act(a);
+            if (b.residual() == 0) act(b);
         }
         if (result == 0) {
             if (a.isAlive()) a.gainXp(b.getXp());

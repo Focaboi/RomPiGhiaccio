@@ -1,6 +1,10 @@
 package models;
 
-import combat.BattleUtils;
+import java.util.HashMap;
+import java.util.Map;
+
+import models.actions.Action;
+import models.actions.BaseAttack;
 import models.stats.Affinities;
 import models.stats.Attributes;
 import utility.Dice;
@@ -15,6 +19,7 @@ public abstract class Entity {
     private boolean alive;
     private Attributes attributes;
     private Affinities affinities;
+    private Map <String, Action> actions;
 
     private final double hpTalent;
     
@@ -143,6 +148,9 @@ public abstract class Entity {
         this.baseDamage = getDefaultDamage()*(1 + (getAttributes().getBaseStrength()/5));
         setBaseEvasion(getDefaultEvasion() + (getAttributes().getBaseDexterity()*0.05));                                                  
         this.alive = true;
+        this.actions = new HashMap<>();
+        learnAction(new BaseAttack());
+        learnAction(new Flee());
     }
     public Entity(String name, int liv, double step) {
         this(name,liv, step, 
@@ -160,6 +168,8 @@ public abstract class Entity {
         return (int) (getBaseHpMax() * Math.pow(liv, 1.5));
     }
 
+
+    //metodi
     public void takeDamage (int dmg) {
         if (!isAlive()) {
             System.out.println(getName()+" è morto.");
@@ -180,14 +190,13 @@ public abstract class Entity {
         else return false;
     }
 
-    public void baseAttack (Entity target) {
-        if (target.evade()) {
-            System.out.println("il bersaglio, "+target.getName()+" schiva l'attacco.");
+    public void learnAction (Action action) {
+        String key = action.getClass().getSimpleName();
+        if (actions.containsKey(key)) {
+            System.out.println(this.getName()+" conosce già questa azione.");
             return;
         }
-        else {
-            BattleUtils.dealDamage(baseDamage, target);
-            System.out.println(getName()+" colpisce il bersaglio per "+getBaseDamage()+" danni");
-        } 
+        action.initializeOwner(this);
+        actions.put(key, action);
     }
 }
