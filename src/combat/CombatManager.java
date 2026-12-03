@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import enums.CombatOutcome;
+import interfaces.CombatEvent;
 import models.Entity;
 import models.adventurers.Hero;
 
