@@ -2,7 +2,7 @@ package events.combat;
 
 import java.util.List;
 
-import interfaces.CombatEvent;
+import interfaces.markers.CombatEvent;
 import models.Entity;
 
 public record Escaped (List <Entity> entities) implements CombatEvent {
