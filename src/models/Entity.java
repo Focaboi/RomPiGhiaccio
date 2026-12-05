@@ -1,9 +1,13 @@
 package models;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import events.combat.Died;
+import interfaces.markers.CombatEvent;
 import models.actions.Action;
 import models.actions.core.BaseAttack;
 import models.actions.core.Flee;
@@ -175,19 +179,18 @@ public abstract class Entity {
 
 
     //metodi
-    public void takeDamage (int dmg) {
-        if (!isAlive()) {
-            System.out.println(getName()+" è morto.");
-            return;
-        }
+    public List<CombatEvent> takeDamage (int dmg) {
+        List<CombatEvent> events = new ArrayList<>();
+        if (!isAlive() || dmg <= 0) return events;
         if (getHp() <= dmg) {
             setAlive(false);
             setHp (0);
-            return;
+            events.add(new Died(this));
+            return events;
         }
         setHp(getHp() - dmg);
+        return events;
     }
-
     public boolean evade() {
         int success = 100 - (int) (getBaseEvasion()*100);
         int roll = Dice.roll(100);
@@ -195,6 +198,19 @@ public abstract class Entity {
         else return false;
     }
 
+    public List<Action> hasAvailableActions () {
+        List<Action> actions = new ArrayList<>();
+        for (Action a : getActions().values()) {
+            if (a.getCdResidual() == 0) actions.add(a);
+        }
+        if (actions.isEmpty()) return null;
+        return actions;
+    }
+    public boolean isReady () {
+        return (getCurrent() == null && hasAvailableActions() != null);
+    }
+
+    //ACTIONS
     public void learnAction (Action action) {
         String key = action.getClass().getSimpleName();
         if (actions.containsKey(key)) {
@@ -203,5 +219,38 @@ public abstract class Entity {
         }
         action.initializeOwner(this);
         actions.put(key, action);
+    }
+    public Action getCurrent() {
+        for (Action a: this.getActions().values()) if (a.getCtResidual() > 0) return a;
+        return null;
+    }
+    public Map <String, Action> getAvailable() { //per ora solo cooldown esaurito
+        Map <String, Action> m = new HashMap<>();
+        for (Action a: getActions().values()) 
+            if (a.getCdResidual() == 0) m.put(a.getClass().getSimpleName(), a);
+        return m;
+    }
+    public Action getToBeResolved() {
+        List<Action> actions = new ArrayList<>(getActions().values());
+        for (Action a: actions) {
+            if (a.getCtResidual() == 0) return a;
+        }
+        return null;
+    }
+
+    //temporaneo per scegliere sempre attacco base
+    public Action chooseAction (Entity target) {
+        if (getAvailable().isEmpty()) return null;
+        Action a = getAvailable().get("BaseAttack");
+        if (a == null) return null;
+        a.setCdResidual(a.getCooldown());
+        a.setCtResidual(a.getCastTime());
+        return a; 
+    }
+
+    public void decreaseTimers (int time) {
+        for (Action a: getActions().values()) {
+            a.timePass(time);
+        }
     }
 }

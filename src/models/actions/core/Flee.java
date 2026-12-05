@@ -1,7 +1,10 @@
 package models.actions.core;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import events.combat.Escaped;
+import interfaces.markers.CombatEvent;
 import models.Entity;
 import models.actions.Action;
 import utility.Dice;
@@ -24,11 +27,18 @@ public class Flee extends Action {
         super(DEFAULT_CD, DEFAULT_CAST_TIME, null, null);
     }
     
-    boolean act (List<Entity> enemies) {
-        int diff = 0, gap = 0;
-        for (Entity e : enemies) diff += e.getAttributes().getDexterity();
+    @Override 
+    public List<CombatEvent> resolve () { //usa il getTarget() per risparmiare l'uso del parametro e utilizzare il campo List<Entity> già presente in Action
+        int diff = 0, gap;
+        for (Entity e : getTarget()) diff += e.getAttributes().getDexterity();
         gap = getOwner().getAttributes().getDexterity() - diff;
         int success = Math.max(1, Math.min(101, 51 + (gap * 10)));
-        return (Dice.roll(100) >= success);
+
+        List<CombatEvent> events = new ArrayList<>();
+        if (Dice.roll(100) >= success) {
+            events.add(new Escaped(getOwner()));
+            return events;
+        }
+        return events;
     }
 }

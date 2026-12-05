@@ -5,9 +5,13 @@ import java.util.Collections;
 import java.util.List;
 
 import enums.CombatOutcome;
-import interfaces.CombatEvent;
+import events.CombatStarted;
+import events.combat.CombatEnded;
+import events.combat.DamageDealt;
+import events.combat.Escaped;
+import interfaces.markers.CombatEvent;
 import models.Entity;
-import models.adventurers.Hero;
+import models.actions.Action;
 
 public class CombatManager {
 
@@ -23,9 +27,11 @@ public class CombatManager {
     public List<Entity> getPlayerSide() {
         return Collections.unmodifiableList(playerSide);
     }
-    public List<Entity> getEnvironment() {
+
+    public List<Entity> getEnvironmentSide() {
         return Collections.unmodifiableList(environmentSide);
     }
+
     public List<CombatEvent> getEvents() {
         return Collections.unmodifiableList(events);
     }
@@ -37,25 +43,141 @@ public class CombatManager {
         this.events = new ArrayList<>();
     }
 
-    public static void combat (Hero a, Entity b) {
-        int t = 0;
-        CombatOutcome result = null;
-        while (a.isAlive() && b.isAlive()) {
-            if (!a.isBusy()) a.choose();
-            if (!b.isBusy()) b.choose();
-            t = (a.getActions().residual() == Math.min(a.residual(), b.residual())) ? a : b;
-            timePass(t);
-            if (a.residual() == 0) act(a);
-            if (b.residual() == 0) act(b);
+    // metodi
+    public List<Entity> sameTeam(Entity e) {
+        if ((playerSide).contains(e))
+            return getPlayerSide();
+        if ((environmentSide).contains(e))
+            return getEnvironmentSide();
+        else
+            throw new IllegalArgumentException();
+    }
+
+    public List<Entity> opposingTeam(Entity e) {
+        if ((playerSide).contains(e))
+            return getEnvironmentSide();
+        else if ((environmentSide).contains(e))
+            return getPlayerSide();
+        else
+            throw new IllegalArgumentException();
+    }
+
+    public void timePass(int passed) {
+        time += passed;
+    }
+
+    private List<Entity> ready(List<Entity> side) {
+        List<Entity> ready = new ArrayList<>();
+        for (Entity e : side) {
+            if (e.isReady())
+                ready.add(e);
         }
-        if (result == CombatOutcome.VICTORY) {
-            if (a.isAlive()) a.gainXp(b.getXp());
+        return ready;
+    }
+
+    private List<Entity> survivors(List<Entity> side) {
+        List<Entity> survivors = new ArrayList<>();
+        for (Entity e : side) {
+            if (e.isAlive())
+                survivors.add(e);
         }
-        if (result == CombatOutcome.ENEMY_FLED) {
-            System.out.println("La fuga alimenta il dubbio e sottrae la soddisfazione");
+        if (!survivors.isEmpty())
+            return survivors;
+        return null;
+    }
+
+    private int minCastTime(List<Entity> a, List<Entity> b) {
+        List<Entity> all = new ArrayList<>(a);
+        all.addAll(b);
+        int min = 10000;
+        for (Entity e : all) {
+            Action current = e.getCurrent();
+            if (current != null && current.getCtResidual() < min)
+                min = current.getCtResidual();
         }
-        if (result == CombatOutcome.CASUALTY) {
-            System.out.println("tutto è effimero, e può svanire da un momento all'altro...");
+        return min;
+    }
+
+    private List<Action> getToBeResolvedList(List<Entity> all) {
+        List<Action> actions = new ArrayList<>();
+        for (Entity e : all) {
+            Action a = e.getToBeResolved();
+            if (a != null)
+                actions.add(a);
         }
+        return actions;
+    }
+
+    
+    public void combat (List<Entity> party, List<Entity> environment) {
+        events.add(new CombatStarted());
+        Entity player = party.get(0);
+        
+        //condizioni affinchè sia considerabile un combattimento in corso
+        while (player.isAlive() && survivors(environment) != null) { 
+            playerSide.clear();
+            playerSide = survivors(party);
+            environmentSide.clear();
+            environmentSide = survivors(environment);
+            
+            List<Entity> all = new ArrayList<>(playerSide);
+            all.addAll(environmentSide);
+            
+            //pianificazione
+            while (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty()) { 
+                List<Entity> toBePrompted = new ArrayList<>(ready(playerSide));
+                toBePrompted.addAll(ready(environmentSide));
+                while (!toBePrompted.isEmpty()) {
+                    Entity playing = toBePrompted.get(0);
+                    playing.chooseAction(opposingTeam(playing).get(0));
+                    toBePrompted.remove(0);
+                }
+            }
+            int t = minCastTime(playerSide, environmentSide);
+            for (Entity e: all) e.decreaseTimers(t);
+            List<Action> toBeResolved = new ArrayList<>(getToBeResolvedList(all));
+
+            //risoluzione
+            for(Action a: toBeResolved) {
+                events.addAll(a.resolve());
+                if (hasEscaped(a.getOwner())) sameTeam(a.getOwner()).remove(a.getOwner()); //rimuove fuggiaschi dallo scontro
+            }
+        }
+        //esito
+        if (!player.isAlive()) {
+            events.add(new CombatEnded(CombatOutcome.DEFEAT));
+        } else if (hasEscaped(player)) {
+            events.add(new CombatEnded(CombatOutcome.PLAYER_FLED));
+        } else if (enemiesEscaped(player) > 0) {
+            events.add(new CombatEnded(CombatOutcome.ENEMY_FLED));
+        } else if (HasBeenDamaged(player)) {
+            events.add(new CombatEnded(CombatOutcome.VICTORY));
+        } else {
+            events.add(new CombatEnded(CombatOutcome.FLAWLESS_VICTORY));
+        }
+    }
+
+    //metodi per cercare negli eventi
+    private boolean HasBeenDamaged(Entity player) {
+        for (CombatEvent event : events) {
+            if (event instanceof DamageDealt damaged && damaged.target().equals(player))
+                return true;
+        }
+        return false;
+    }
+    private boolean hasEscaped(Entity player) {
+        for (CombatEvent event : events) {
+            if (event instanceof Escaped escaped && escaped.entity().equals(player))
+                return true;
+        }
+        return false;
+    }
+    private int enemiesEscaped (Entity player) {
+        int c = 0;
+        for (CombatEvent event : events) {
+            if (event instanceof Escaped escaped && escaped.entity() != (player))
+            c += 1;
+        }
+        return c;
     }
 }

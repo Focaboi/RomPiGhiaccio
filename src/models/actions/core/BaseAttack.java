@@ -1,7 +1,12 @@
 package models.actions.core;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import combat.BattleUtils;
-import models.Entity;
+import events.combat.DamageDealt;
+import events.combat.DamageEvaded;
+import interfaces.markers.CombatEvent;
 import models.actions.Action;
 
 public class BaseAttack extends Action {
@@ -25,16 +30,20 @@ public class BaseAttack extends Action {
     public BaseAttack () {
         super( DEFAULT_CD, DEFAULT_CAST_TIME, null, null);
     }
+    
+    @Override
+    public List<CombatEvent> resolve () {
+        if (getTarget().isEmpty()) throw new IllegalArgumentException();
 
-    public void act (Entity target) {
-        if (target == null) throw new IllegalArgumentException();
-        if (target.evade()) {
-            System.out.println(target.getName()+" schiva l'attacco.");
-            return;
+        List <CombatEvent> events = new ArrayList<>();
+        if (getTarget().get(0).evade()) {
+            events.add(new DamageEvaded(getSingleTarget(0), getOwner().getBaseDamage()));
+            return events;
         }
         else {
-            BattleUtils.dealDamage(getOwner().getBaseDamage(), target);
-            System.out.println(getOwner().getName()+" colpisce il bersaglio per "+getOwner().getBaseDamage()+" danni");
+            BattleUtils.dealDamage(getOwner().getBaseDamage(), getTarget().get(0));
+            events.add(new DamageDealt(getOwner(), getSingleTarget(0), getOwner().getBaseDamage()));
+            return events;
         } 
     }
 }

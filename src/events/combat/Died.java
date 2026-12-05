@@ -1,13 +1,10 @@
 package events.combat;
 
-import java.util.List;
-
 import interfaces.markers.CombatEvent;
 import models.Entity;
 
-public record Died(List <Entity> entities) implements CombatEvent {
+public record Died(Entity entity) implements CombatEvent {
     public Died {
-        if (entities == null) throw new IllegalArgumentException();
-        entities = List.copyOf(entities);
+         if (entity == null) throw new IllegalArgumentException("Entity cannot be null");
     }
 }

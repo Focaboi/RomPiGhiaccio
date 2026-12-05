@@ -1,6 +1,5 @@
 ## Impellente
-- [ ] introdurre flee e evade (?)
-- [ ] Progettare un primo prototipo di `BattleManager` che gestisce tempi e lista di Combat events, magari ritornanti da actions
+- [ ] chiudere e testare primo prototipo di combat in CombatManager che gestisca tempi e lista di Combat events
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
 

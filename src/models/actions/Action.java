@@ -1,5 +1,10 @@
 package models.actions;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import interfaces.markers.CombatEvent;
 import models.Entity;
 import models.stats.AffinityRequirement;
 import models.stats.AttributeRequirement;
@@ -12,6 +17,7 @@ abstract public class Action {
     private AttributeRequirement attributeReq;
     private AffinityRequirement affinityReq;
     private Entity owner = null;
+    private List<Entity> target = null;
 
     public static final int MIN_TIME_DELAY = 1;
 
@@ -43,6 +49,21 @@ abstract public class Action {
     }
     public void setCtResidual(int ctResidual) {
         this.ctResidual = ctResidual;
+    }
+    public List<Entity> getTarget () {
+        return Collections.unmodifiableList(target);
+    }
+    public Entity getSingleTarget (int position) {
+        return getTarget().get(position);
+    }
+    public boolean addTarget (Entity entity) {
+        if (entity == null) return false;
+        return (target.add(entity));
+    }
+    public boolean setTarget (List<Entity> entities) {
+        if (entities == null) return false;
+        target.clear();
+        return (target.addAll(entities));
     }
 
     public AttributeRequirement getAttributeReq() {
@@ -91,5 +112,17 @@ abstract public class Action {
         setAttributeReq(attributeReq);
         setAffinityReq(affinityReq);
         setCdResidual(0);
+        setCtResidual(-1); //valore sentinella: l'azione non è in casting, ne ha appena finito, dopo la risoluzione torna a -1
+        target = new ArrayList<>();
     }
+
+    //metodi
+    public void timePass (int time) {
+        if (time <= 0) throw new IllegalArgumentException();
+
+        if (cdResidual > 0) cdResidual = Math.max(0, cdResidual - time);
+        if (ctResidual > 0) ctResidual = Math.max(0, ctResidual - time);
+    }
+
+    public abstract List<CombatEvent> resolve();
 }
