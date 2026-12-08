@@ -245,6 +245,10 @@ public abstract class Entity {
         if (a == null) return null;
         a.setCdResidual(a.getCooldown());
         a.setCtResidual(a.getCastTime());
+        //impostazione bersaglio, se single target un singolo bersaglio
+        List<Entity> targets = new ArrayList<>();
+        targets.add(target);
+        a.setTarget(targets);
         return a; 
     }
 

@@ -1,4 +1,4 @@
-package events;
+package events.combat;
 
 import interfaces.markers.CombatEvent;
 

@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 import enums.CombatOutcome;
-import events.CombatStarted;
 import events.combat.CombatEnded;
+import events.combat.CombatStarted;
 import events.combat.DamageDealt;
 import events.combat.Escaped;
 import interfaces.markers.CombatEvent;
@@ -158,26 +158,35 @@ public class CombatManager {
     }
 
     //metodi per cercare negli eventi
-    private boolean HasBeenDamaged(Entity player) {
+    public boolean HasBeenDamaged(Entity player) {
         for (CombatEvent event : events) {
             if (event instanceof DamageDealt damaged && damaged.target().equals(player))
                 return true;
         }
         return false;
     }
-    private boolean hasEscaped(Entity player) {
+    public boolean hasEscaped(Entity player) {
         for (CombatEvent event : events) {
             if (event instanceof Escaped escaped && escaped.entity().equals(player))
                 return true;
         }
         return false;
     }
-    private int enemiesEscaped (Entity player) {
+    public int enemiesEscaped (Entity player) {
         int c = 0;
         for (CombatEvent event : events) {
             if (event instanceof Escaped escaped && escaped.entity() != (player))
             c += 1;
         }
         return c;
+    }
+    public boolean HasWon(Entity entity) {
+        for (CombatEvent event : events) {
+            if (event instanceof CombatEnded combatEnded && 
+                (combatEnded.outcome().equals(CombatOutcome.VICTORY) || 
+                (combatEnded.outcome().equals(CombatOutcome.FLAWLESS_VICTORY))))
+                return true;
+        }
+        return false;
     }
 }
