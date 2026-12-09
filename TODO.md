@@ -1,5 +1,6 @@
 ## Impellente
-- [ ] chiudere e testare primo prototipo di combat in CombatManager che gestisca tempi e lista di Combat events
+- [ ] fixare rimozione da liste vere se scappati e assegnare ricompense
+- [ ] test più stringenti per valutare il combat
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
 

@@ -12,9 +12,8 @@ import models.creatures.Rat;
 
 public class Combat {
 
-    //Damage
     @Test
-    public void combat() {
+    public void fullCombat() {
         Mage a = new Mage("Rudeus", 1);
         Rat b = new Rat("Goopey", 10);
         List<Entity> party = new ArrayList<>();
@@ -23,6 +22,7 @@ public class Combat {
         environment.add(b);
         CombatManager sistem = new CombatManager();
         sistem.combat(party, environment);
-        assertEquals(false, sistem.HasWon(a));
+        assertEquals(false, sistem.HasWon());
+        System.out.println(sistem.getEvents().getLast());
     } 
 }
