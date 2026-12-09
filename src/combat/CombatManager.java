@@ -109,7 +109,7 @@ public class CombatManager {
     }
 
     public void combat (List<Entity> party, List<Entity> environment) {
-        if (party.isEmpty() || party == null || environment.isEmpty() || environment == null) throw new IllegalArgumentException("Liste di entità non popolate o inizializzate");
+        if ( party == null || party.isEmpty() ||  environment == null || environment.isEmpty()) throw new IllegalArgumentException("Liste di entità non popolate o inizializzate");
         events.add(new CombatStarted());
         Entity player = party.get(0);
         playerSide.addAll(party);
@@ -118,7 +118,7 @@ public class CombatManager {
         all.addAll(environmentSide);
         
         //condizioni affinchè sia considerabile un combattimento in corso
-        while (player.isAlive() && environmentSide != null) { 
+        while (player.isAlive() && !environmentSide.isEmpty()) { 
             
             //pianificazione
             while (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty()) { 
