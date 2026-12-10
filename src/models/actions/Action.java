@@ -20,6 +20,7 @@ abstract public class Action {
     private List<Entity> target = null;
 
     public static final int MIN_TIME_DELAY = 1;
+    public static final int CT_READY = -1; //valore sentinella: l'azione non è in casting, ne ha appena finito, dopo la risoluzione torna a -1
 
     public int getCooldown() {
         return cooldown;
@@ -64,6 +65,11 @@ abstract public class Action {
         if (entities == null) return false;
         target.clear();
         return (target.addAll(entities));
+    }
+    public boolean setSingleTarget (Entity entity) {
+        if (entity == null) return false;
+        target.clear();
+        return (target.add(entity));
     }
 
     public AttributeRequirement getAttributeReq() {
@@ -112,11 +118,17 @@ abstract public class Action {
         setAttributeReq(attributeReq);
         setAffinityReq(affinityReq);
         setCdResidual(0);
-        setCtResidual(-1); //valore sentinella: l'azione non è in casting, ne ha appena finito, dopo la risoluzione torna a -1
+        setCtResidual(CT_READY); 
         target = new ArrayList<>();
     }
 
     //metodi
+    @Override
+    public String toString() {
+        return "Cool Down: " + cooldown + ", CD Res: " + cdResidual + ", Cast Time: " + castTime + ", CT Res: "
+                + ctResidual + "\nAttributeReq: " + attributeReq + ", AffinityReq: " + affinityReq;
+    }
+
     public void timePass (int time) {
         if (time <= 0) throw new IllegalArgumentException();
 

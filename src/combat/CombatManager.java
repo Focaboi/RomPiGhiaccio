@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import controller.Player;
 import enums.CombatOutcome;
 import events.combat.CombatEnded;
 import events.combat.CombatStarted;
@@ -20,6 +21,9 @@ public class CombatManager {
     private List<Entity> environmentSide;
     private List<CombatEvent> events;
 
+    //Dipendenza
+    private Player playerController; 
+
     private final static int SENTINEL_TIME = 10000;
 
     public int getTime() {
@@ -34,6 +38,12 @@ public class CombatManager {
         return Collections.unmodifiableList(environmentSide);
     }
 
+    public List<Entity> getAll() {
+        List<Entity> all = new ArrayList<>(playerSide);
+        all.addAll(environmentSide);
+        return all;
+    }
+
     public List<CombatEvent> getEvents() {
         return Collections.unmodifiableList(events);
     }
@@ -43,6 +53,7 @@ public class CombatManager {
         this.playerSide = new ArrayList<>();
         this.environmentSide = new ArrayList<>();
         this.events = new ArrayList<>();
+        this.playerController = new Player();
     }
 
     // metodi
@@ -108,42 +119,45 @@ public class CombatManager {
         return actions;
     }
 
-    public void combat (List<Entity> party, List<Entity> environment) {
-        if ( party == null || party.isEmpty() ||  environment == null || environment.isEmpty()) throw new IllegalArgumentException("Liste di entità non popolate o inizializzate");
+    public void combat(List<Entity> party, List<Entity> environment) {
+        if (party == null || party.isEmpty() || environment == null || environment.isEmpty())
+            throw new IllegalArgumentException("Liste di entità non popolate o inizializzate");
         events.add(new CombatStarted());
         Entity player = party.get(0);
         playerSide.addAll(party);
         environmentSide.addAll(environment);
         List<Entity> all = new ArrayList<>(playerSide);
         all.addAll(environmentSide);
-        
-        //condizioni affinchè sia considerabile un combattimento in corso
-        while (player.isAlive() && !environmentSide.isEmpty()) { 
-            
-            //pianificazione
-            while (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty()) { 
+
+        // condizioni affinchè sia considerabile un combattimento in corso
+        while (player.isAlive() && !environmentSide.isEmpty()) {
+
+            // pianificazione
+            while (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty()) {
                 List<Entity> toBePrompted = new ArrayList<>(ready(playerSide));
                 toBePrompted.addAll(ready(environmentSide));
                 while (!toBePrompted.isEmpty()) {
                     Entity playing = toBePrompted.get(0);
-                    playing.chooseAction(opposingTeam(playing).get(0)); //sceglie il target, da incorporare ad un AI o ad una classe
+                    if (party.contains(playing)) playerController.chooseAction(playing, getAll());
+                    else playing.autoChoose(opposingTeam(playing).get(0)); // sceglie il target, da incorporare ad un AI o ad una classe
                     toBePrompted.remove(0);
                 }
             }
             int min = minCastTime(playerSide, environmentSide);
             int t = (min != SENTINEL_TIME) ? min : 0;
-            for (Entity e: all) e.decreaseTimers(t);
+            for (Entity e : all)
+                e.decreaseTimers(t);
             List<Action> toBeResolved = new ArrayList<>(getToBeResolvedList(all));
 
-            //risoluzione
-            for(Action a: toBeResolved) {
+            // risoluzione
+            for (Action a : toBeResolved) {
                 events.addAll(a.resolve());
             }
-            //scrematura morti/fughe
+            // scrematura morti/fughe
             playerSide.retainAll(survivors(playerSide));
             environmentSide.retainAll(survivors(environmentSide));
         }
-        //esito
+        // esito
         playerSide.clear();
         environmentSide.clear();
         if (!player.isAlive()) {
@@ -158,7 +172,7 @@ public class CombatManager {
             events.add(new CombatEnded(CombatOutcome.FLAWLESS_VICTORY));
         }
     }
-    
+
     // metodi per cercare negli eventi
     public boolean HasBeenDamaged(Entity player) {
         for (CombatEvent event : events) {
@@ -167,6 +181,7 @@ public class CombatManager {
         }
         return false;
     }
+
     public boolean hasEscaped(Entity player) {
         for (CombatEvent event : events) {
             if (event instanceof Escaped escaped && escaped.entity().equals(player))
@@ -174,6 +189,7 @@ public class CombatManager {
         }
         return false;
     }
+
     public int enemiesEscaped(Entity player) {
         int c = 0;
         for (CombatEvent event : events) {
@@ -182,11 +198,12 @@ public class CombatManager {
         }
         return c;
     }
+
     public boolean HasWon() {
         for (CombatEvent event : events) {
             if (event instanceof CombatEnded combatEnded &&
-                (combatEnded.outcome().equals(CombatOutcome.VICTORY) ||
-                        (combatEnded.outcome().equals(CombatOutcome.FLAWLESS_VICTORY))))
+                    (combatEnded.outcome().equals(CombatOutcome.VICTORY) ||
+                            (combatEnded.outcome().equals(CombatOutcome.FLAWLESS_VICTORY))))
                 return true;
         }
         return false;

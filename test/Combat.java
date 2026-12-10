@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -27,45 +26,11 @@ public class Combat {
         CombatManager sistem = new CombatManager();
         sistem.combat(party, environment);
         assertEquals(false, sistem.HasWon());
-        System.out.println(sistem.getEvents().getLast());
+        System.out.println(sistem.getEvents());
     }
 
     //input
-    @Test
-    void nullParty() {
-        List<Entity> environment = new ArrayList<>();
-        environment.add(new Rat("Glub Tubbas Wepple"));
-        environment.add(new Rat("Goopey", 10));
-        CombatManager sistem = new CombatManager();
-        assertThrows(IllegalArgumentException.class, () -> sistem.combat(null, environment));
-    }
-    @Test
-    void nullEnv() {
-        List<Entity> party = new ArrayList<>();
-        party.add(new Rat("Glub Tubbas Wepple"));
-        party.add(new Rat("Goopey", 10));
-        CombatManager sistem = new CombatManager();
-        assertThrows(IllegalArgumentException.class, () -> sistem.combat(party, null));
-    }
-    @Test
-    void combatOnEmptyParty() {
-        List<Entity> environment = new ArrayList<>();
-        List<Entity> party = new ArrayList<>();
-        environment.add(new Rat("Glub Tubbas Wepple"));
-        environment.add(new Rat("Goopey", 10));
-        CombatManager sistem = new CombatManager();
-        assertThrows(IllegalArgumentException.class, () -> sistem.combat(party, environment));
-    }
-    @Test
-    void combatOnEmptyEnv() {
-        List<Entity> party = new ArrayList<>();
-        List<Entity> environment = new ArrayList<>();
-        party.add(new Mage("Rudeus"));
-        CombatManager sistem = new CombatManager();
-        assertThrows(IllegalArgumentException.class, () -> sistem.combat(party, environment));
-    }
-
-    //primo metodo parametrizzato che accorpa tutti i 4 precedenti, comodo per grosse quantità di dati semplici, pessimo per piccoli test pregni di logica
+    //primo metodo parametrizzato, comodo per grosse quantità di dati semplici, pessimo per piccoli test pregni di logica
     static List<Arguments> invalidSides() {
         List<Entity> valid = List.of(new Rat ("Goopey", 10));
         List<Entity> empty = List.of();
@@ -78,4 +43,6 @@ public class Combat {
         CombatManager sistem = new CombatManager();
         assertThrows(IllegalArgumentException.class, () -> sistem.combat(party, environment));
     }
+
+
 }

@@ -36,6 +36,7 @@ public class BaseAttack extends Action {
         if (getTarget().isEmpty()) throw new IllegalArgumentException();
 
         List <CombatEvent> events = new ArrayList<>();
+        setCtResidual(CT_READY);
         if (getTarget().get(0).evade()) {
             events.add(new DamageEvaded(getSingleTarget(0), getOwner().getBaseDamage()));
             return events;
@@ -44,6 +45,6 @@ public class BaseAttack extends Action {
             BattleUtils.dealDamage(getOwner().getBaseDamage(), getTarget().get(0));
             events.add(new DamageDealt(getOwner(), getSingleTarget(0), getOwner().getBaseDamage()));
             return events;
-        } 
+        }
     }
 }

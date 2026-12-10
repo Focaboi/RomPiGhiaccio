@@ -37,8 +37,10 @@ public class Flee extends Action {
         List<CombatEvent> events = new ArrayList<>();
         if (Dice.roll(100) >= success) {
             events.add(new Escaped(getOwner()));
+            setCtResidual(CT_READY);
             return events;
         }
+        setCtResidual(CT_READY);
         return events;
     }
 }

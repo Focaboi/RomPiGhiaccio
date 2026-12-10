@@ -1,6 +1,6 @@
 ## Impellente
 - [ ] fixare rimozione da liste vere se scappati e assegnare ricompense
-- [ ] test più stringenti per valutare il combat
+- [ ] test combat mirati, anche sottometodi, tipo output e stato a seconda di varie casistiche
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
 
