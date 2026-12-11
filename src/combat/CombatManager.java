@@ -105,6 +105,8 @@ public class CombatManager {
             Action current = e.getCurrent();
             if (current != null && current.getCtResidual() < min)
                 min = current.getCtResidual();
+            System.out.println(e + " | current: " + e.getCurrent()
+            + " | available: " + e.getAvailable().size());
         }
         return min;
     }
@@ -138,11 +140,16 @@ public class CombatManager {
                 toBePrompted.addAll(ready(environmentSide));
                 while (!toBePrompted.isEmpty()) {
                     Entity playing = toBePrompted.get(0);
-                    if (party.contains(playing)) playerController.chooseAction(playing, getAll());
+                    System.out.println("PLAYER INPUT");
+                    if (party.contains(playing)) {
+                        playerController.chooseAction(playing, getAll());
+                        System.out.println("Current dopo scelta: " + playing.getCurrent());
+                    }
                     else playing.autoChoose(opposingTeam(playing).get(0)); // sceglie il target, da incorporare ad un AI o ad una classe
                     toBePrompted.remove(0);
                 }
             }
+            System.out.println("PLANNING COMPLETE");
             int min = minCastTime(playerSide, environmentSide);
             int t = (min != SENTINEL_TIME) ? min : 0;
             for (Entity e : all)
@@ -150,6 +157,7 @@ public class CombatManager {
             List<Action> toBeResolved = new ArrayList<>(getToBeResolvedList(all));
 
             // risoluzione
+            System.out.println("RESOLVING: " + toBeResolved.size());
             for (Action a : toBeResolved) {
                 events.addAll(a.resolve());
             }

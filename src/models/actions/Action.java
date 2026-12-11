@@ -130,7 +130,7 @@ abstract public class Action {
     }
 
     public void timePass (int time) {
-        if (time <= 0) throw new IllegalArgumentException();
+        if (time < 0) throw new IllegalArgumentException();
 
         if (cdResidual > 0) cdResidual = Math.max(0, cdResidual - time);
         if (ctResidual > 0) ctResidual = Math.max(0, ctResidual - time);
