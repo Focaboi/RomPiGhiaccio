@@ -125,8 +125,8 @@ abstract public class Action {
     //metodi
     @Override
     public String toString() {
-        return "Cool Down: " + cooldown + ", CD Res: " + cdResidual + ", Cast Time: " + castTime + ", CT Res: "
-                + ctResidual + "\nAttributeReq: " + attributeReq + ", AffinityReq: " + affinityReq;
+        return getClass().getSimpleName() + " - CoolDown: " + cooldown + ", Residual: " + cdResidual + "\n      Cast Time: " + castTime + ", Residual: "
+                + ctResidual + "\n      AttributeReq: " + attributeReq + ", AffinityReq: " + affinityReq;
     }
 
     public void timePass (int time) {

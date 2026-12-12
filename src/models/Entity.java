@@ -183,7 +183,7 @@ public abstract class Entity {
     @Override
     public String toString() { // baby tier reflection, evito di dover fare override in ogni sottoclasse
         String classe = getClass().getSimpleName();
-        return classe + " " + getName();
+        return getName() + ", " + classe + ", liv: " + getLiv();
     }
 
     public List<CombatEvent> takeDamage (int dmg) {
@@ -208,7 +208,7 @@ public abstract class Entity {
     public List<Action> hasAvailableActions () {
         List<Action> actions = new ArrayList<>();
         for (Action a : getActions().values()) {
-            if (a.getCdResidual() == 0 && a.getCastTime() == -1) actions.add(a);
+            if (a.getCdResidual() == 0 && a.getCtResidual() == -1) actions.add(a);
         }
         if (actions.isEmpty()) return null;
         return actions;

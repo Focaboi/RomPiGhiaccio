@@ -133,23 +133,17 @@ public class CombatManager {
 
         // condizioni affinchè sia considerabile un combattimento in corso
         while (player.isAlive() && !environmentSide.isEmpty()) {
-
             // pianificazione
             while (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty()) {
                 List<Entity> toBePrompted = new ArrayList<>(ready(playerSide));
                 toBePrompted.addAll(ready(environmentSide));
                 while (!toBePrompted.isEmpty()) {
                     Entity playing = toBePrompted.get(0);
-                    System.out.println("PLAYER INPUT");
-                    if (party.contains(playing)) {
-                        playerController.chooseAction(playing, getAll());
-                        System.out.println("Current dopo scelta: " + playing.getCurrent());
-                    }
+                    if (party.contains(playing)) playerController.chooseAction(playing, getAll());
                     else playing.autoChoose(opposingTeam(playing).get(0)); // sceglie il target, da incorporare ad un AI o ad una classe
                     toBePrompted.remove(0);
                 }
             }
-            System.out.println("PLANNING COMPLETE");
             int min = minCastTime(playerSide, environmentSide);
             int t = (min != SENTINEL_TIME) ? min : 0;
             for (Entity e : all)

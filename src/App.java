@@ -20,6 +20,6 @@ public class App {
         CombatManager sistem = new CombatManager();
         sistem.combat(party, environment);
         assertEquals(false, sistem.HasWon());
-        System.out.println(sistem.getEvents());
+        System.out.println(sistem.getEvents().getLast());
     }
 }
