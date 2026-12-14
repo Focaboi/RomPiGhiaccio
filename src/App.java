@@ -11,8 +11,9 @@ import models.creatures.Rat;
 public class App {
     public static void main(String[] args) throws Exception {
         
-        Mage a = new Mage("Rudeus", 1);
-        Rat b = new Rat("Goopey", 10);
+        
+        Mage a = new Mage("Rudeus", 10, 0);
+        Rat b = new Rat("Goopey", 1);
         List<Entity> party = new ArrayList<>();
         List<Entity> environment = new ArrayList<>();
         party.add(a);

@@ -132,9 +132,9 @@ public class CombatManager {
         all.addAll(environmentSide);
 
         // condizioni affinchè sia considerabile un combattimento in corso
-        while (player.isAlive() && !environmentSide.isEmpty()) {
+        while (player.isAlive() && playerSide.contains(player) && !environmentSide.isEmpty()) {
             // pianificazione
-            while (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty()) {
+            while (!playerSide.isEmpty() && (!ready(playerSide).isEmpty() || !ready(environmentSide).isEmpty())) {
                 List<Entity> toBePrompted = new ArrayList<>(ready(playerSide));
                 toBePrompted.addAll(ready(environmentSide));
                 while (!toBePrompted.isEmpty()) {
@@ -151,7 +151,6 @@ public class CombatManager {
             List<Action> toBeResolved = new ArrayList<>(getToBeResolvedList(all));
 
             // risoluzione
-            System.out.println("RESOLVING: " + toBeResolved.size());
             for (Action a : toBeResolved) {
                 events.addAll(a.resolve());
             }

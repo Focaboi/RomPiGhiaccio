@@ -61,8 +61,8 @@ public abstract class Hero extends Entity implements Trainable {
 
     @Override
     public String toString() { // baby tier reflection, evito di dover fare override in ogni sottoclasse
-        String classe = getClass().getSimpleName();
-        return classe + " " + getName() + " liv: " + getLiv();
+        String c = getClass().getSimpleName();
+        return c + " " + getName() + " liv: " + getLiv() + "\n   " + getHp() +"/" + getHpMax() + " HP";
     }
 
     public void pick(Item item) {

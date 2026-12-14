@@ -13,6 +13,20 @@ public class Player {
     public Player () {
     }
 
+    public static void clearConsole() {
+        try {
+                if (System.getProperty("os.name").contains("Windows")) {
+                    new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                } else {
+                    System.out.print("\033[H\033[2J");
+                    System.out.flush();
+                }
+        } catch (Exception ex) {
+                // Fallback se fallisce
+                for (int i = 0; i < 50; i++) System.out.println();
+        }
+    }
+
     public Action chooseAction(Entity e, List<Entity> fighters) {
         int c = 0;
         for (Action a : e.getAvailable().values()) {
@@ -27,7 +41,9 @@ public class Player {
             } catch (NumberFormatException ex) {}
         } while (choice > c || choice < 0);
         if (choice == 0) return null;
+        
         Action result = e.getAvailable().values().stream().skip(choice - 1).findFirst().orElse(null);
+        clearConsole();
 
         c = 0;
         for (Entity entity : fighters) {
@@ -45,6 +61,8 @@ public class Player {
         result.setSingleTarget(fighters.get(choice - 1));
         result.setCdResidual(result.getCooldown());
         result.setCtResidual(result.getCastTime());
+        clearConsole();
+        for (Entity entity : fighters) System.out.println(entity.toString() + "\n");
         return result;
     }
 }
