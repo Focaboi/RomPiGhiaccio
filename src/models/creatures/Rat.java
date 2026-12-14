@@ -7,24 +7,26 @@ import models.stats.Attributes;
 public class Rat extends Entity {
 
     private static final int DEFAULT_RAT_STRENGTH = 0;
-    private static final int DEFAULT_RAT_DEXTERITY = 0; //2
+    private static final int DEFAULT_RAT_DEXTERITY = 2;
     private static final int DEFAULT_RAT_INTELLIGENCE = 0;
     private static final int DEFAULT_RAT_NATURE = 2;
     private static final int DEFAULT_RAT_SPIRIT = -1;
     private static final int DEFAULT_RAT_COSMOS = 0;
 
     private static final double STEP_RAT = 0.375; // un ratto può arrivare ad avere +- 150% di vita base
-    private static final int RAT_DEFAULT_DAMAGE = 1; //12
+    private static final int RAT_DEFAULT_DAMAGE = 12;
     private static final double RAT_DEFAULT_EVASION = 0.10;
     private static final int RAT_BASE_HP = 40;
 
     public static double getStepRat() {
         return STEP_RAT;
     }
-    public static int getRatDefaultDamage () {
+    @Override
+    public int getDefaultDamage () {
         return RAT_DEFAULT_DAMAGE;
     }
-    public static  double getRatDefaultEvasion () {
+    @Override
+    public double getDefaultEvasion () {
         return RAT_DEFAULT_EVASION;
     }
     @Override

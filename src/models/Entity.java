@@ -127,6 +127,12 @@ public abstract class Entity {
     public int getBaseHpMax() {
         return BASE_HP_MAX;
     }
+    public int getDefaultDamage() {
+        return DEFAULT_DAMAGE;
+    }
+    public double getDefaultEvasion() {
+        return DEFAULT_EVASION;
+    }
 
     public static int getLivCap() {
         return LIV_CAP;
@@ -136,12 +142,6 @@ public abstract class Entity {
     }
     public static double getMinEvasion() {
         return MIN_EVASION;
-    }
-    public static int getDefaultDamage() {
-        return DEFAULT_DAMAGE;
-    }
-    public static double getDefaultEvasion() {
-        return DEFAULT_EVASION;
     }
 
 

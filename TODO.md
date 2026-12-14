@@ -1,7 +1,6 @@
 ## Impellente
-- [ ] fixare la fuga, e le statistiche del ratto, che non siano quelle base di entity
-- [ ] mostrare solo stato attuale (hp correnti e entità nel combattimento attualmente) e temporaneamente la scelta delle azioni e del bersaglio
-- [ ] fixare rimozione da liste vere se scappati e assegnare ricompense
+- [ ] refactor gestione di baseDamage e evasion: più leggibilità e chiarezza di calcoli e responsabilità setter in Entity
+- [ ] assegnare ricompense in combat() per ogni esito
 - [ ] test combat mirati, anche sottometodi, tipo output e stato a seconda di varie casistiche
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
