@@ -1,5 +1,4 @@
 ## Impellente
-- [ ] refactor gestione di baseDamage e evasion: più leggibilità e chiarezza di calcoli e responsabilità setter in Entity
 - [ ] assegnare ricompense in combat() per ogni esito
 - [ ] test combat mirati, anche sottometodi, tipo output e stato a seconda di varie casistiche
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run

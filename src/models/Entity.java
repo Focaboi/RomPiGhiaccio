@@ -21,8 +21,6 @@ public abstract class Entity {
     private int liv;
     private int hpMax;
     private int hp;
-    private int baseDamage;
-    private double baseEvasion;
     private boolean alive;
     private Attributes attributes;
     private Affinities affinities;
@@ -30,6 +28,7 @@ public abstract class Entity {
 
     private final double hpTalent;
     
+    private static final double DEFAULT_STEP = 0.0;
     private static final int DEFAULT_STRENGTH = 0;
     private static final int DEFAULT_DEXTERITY = 0;
     private static final int DEFAULT_INTELLIGENCE = 0;
@@ -37,11 +36,11 @@ public abstract class Entity {
     private static final int DEFAULT_SPIRIT = 0;
     private static final int DEFAULT_COSMOS = 0;
     private static final int BASE_HP_MAX = 10;
+    private static final int DEFAULT_DAMAGE = 10;
+    private static final double DEFAULT_EVASION = 0.0;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
-    private static final int DEFAULT_DAMAGE = 10;
-    private static final double DEFAULT_EVASION = 0.0;
 
     public static double rollHpTalent (double step) { //lo scaling del calcolo, ogni +1 = 0.10, 0.20 ecc.
         int tiro = Dice.roll(10);
@@ -51,7 +50,20 @@ public abstract class Entity {
         if (tiro >  6) modificatore += (tiro-6)*step;
         return Math.max(0.1, 1 + modificatore); //non può mai scendere sotto 0.1, cioè il 10% degli hpMax
     }
-
+    
+    public int getBaseDamage() {
+        int baseDamage = getDefaultDamage()*(1 + (getAttributes().getBaseStrength()/5));
+        return baseDamage;
+    }
+    public double getBaseEvasion() {
+        double baseEvasion = getDefaultEvasion() + (getAttributes().getBaseDexterity()*0.05);
+        if (baseEvasion >= MAX_EVASION)
+            return MAX_EVASION;
+        else if (baseEvasion <= MIN_EVASION)
+            return MIN_EVASION;
+        else
+            return baseEvasion;
+    }
 
     public String getName() {
         return name;
@@ -86,23 +98,6 @@ public abstract class Entity {
             this.hp = 0;
             setAlive(false);
         } else this.hp = hp;
-    }
-    public int getBaseDamage() {
-        return baseDamage;
-    }
-    public void setBaseDamage(int baseDamage) {
-        this.baseDamage = baseDamage;
-    }
-    public double getBaseEvasion() {
-        return baseEvasion;
-    }
-     public void setBaseEvasion(double evd) {
-        if (evd >= MAX_EVASION)
-            this.baseEvasion = MAX_EVASION;
-        else if (evd <= MIN_EVASION)
-            this.baseEvasion = MIN_EVASION;
-        else
-            this.baseEvasion = evd;
     }
     public boolean isAlive() {
         return alive;
@@ -154,9 +149,7 @@ public abstract class Entity {
         this.hpMax = Math.max(1, (int) Math.round(hpCurve(this.liv)*hpTalent)); //min 1 hpMax, a prescindere dalle riduzioni
         this.hp = this.hpMax;
         this.attributes = new Attributes(attributes.getBaseStrength(), attributes.getBaseDexterity(), attributes.getBaseIntelligence());
-        this.affinities = new Affinities(affinities.getBaseNature(), affinities.getBaseSpirit(), affinities.getBaseCosmos());                               
-        this.baseDamage = getDefaultDamage()*(1 + (getAttributes().getBaseStrength()/5));
-        setBaseEvasion(getDefaultEvasion() + (getAttributes().getBaseDexterity()*0.05));                                                  
+        this.affinities = new Affinities(affinities.getBaseNature(), affinities.getBaseSpirit(), affinities.getBaseCosmos());                                                                              
         this.alive = true;
         this.actions = new LinkedHashMap<>();
         learnAction(new BaseAttack());
@@ -168,7 +161,7 @@ public abstract class Entity {
             new Affinities(DEFAULT_NATURE, DEFAULT_SPIRIT, DEFAULT_COSMOS));
     }
     public Entity(String name, int liv) {
-        this(name, liv, 0.0);
+        this(name, liv, DEFAULT_STEP);
     }
     public Entity(String name) {
         this(name, 1);
