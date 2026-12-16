@@ -38,6 +38,7 @@ public abstract class Entity {
     private static final int BASE_HP_MAX = 10;
     private static final int DEFAULT_DAMAGE = 10;
     private static final double DEFAULT_EVASION = 0.0;
+    private static final int DEFAULT_REWARD_XP = 1000;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;

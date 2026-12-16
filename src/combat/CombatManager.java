@@ -13,6 +13,7 @@ import events.combat.Escaped;
 import interfaces.markers.CombatEvent;
 import models.Entity;
 import models.actions.Action;
+import models.adventurers.Hero;
 
 public class CombatManager {
 
@@ -158,19 +159,25 @@ public class CombatManager {
             playerSide.retainAll(survivors(playerSide));
             environmentSide.retainAll(survivors(environmentSide));
         }
-        // esito
         playerSide.clear();
         environmentSide.clear();
+        Hero heroPlayer = (Hero) player;
+        
+        // esito
         if (!player.isAlive()) {
             events.add(new CombatEnded(CombatOutcome.DEFEAT));
         } else if (hasEscaped(player)) {
             events.add(new CombatEnded(CombatOutcome.PLAYER_FLED));
+            heroPlayer.gainXp(rewardXp*0.1);
         } else if (enemiesEscaped(player) > 0) {
             events.add(new CombatEnded(CombatOutcome.ENEMY_FLED));
+            heroPlayer.gainXp(rewardXp*0.2);
         } else if (HasBeenDamaged(player)) {
             events.add(new CombatEnded(CombatOutcome.VICTORY));
+            heroPlayer.gainXp(rewardXp);
         } else {
             events.add(new CombatEnded(CombatOutcome.FLAWLESS_VICTORY));
+            heroPlayer.gainXp(rewardXp*1.2);
         }
     }
 

@@ -31,19 +31,19 @@ public class HeroSpawn {
     //HP
      @Test
     void liv1Hp() {
-        Mage a = new Mage("Rudeus", 1);
+        Mage a = new Mage("Rudeus", 1, 0);
         assertEquals(a.hpCurve(a.getLiv()), a.getHp());
     }
     
     @Test
     void liv50Hp() {
-        Mage a = new Mage("Gandalf", 50);
+        Mage a = new Mage("Gandalf", 50, 0);
         assertEquals(a.hpCurve(a.getLiv()), a.getHp());
     }
     
     @Test
     void liv100Hp() {
-        Mage a = new Mage("Lebronius", 100);
+        Mage a = new Mage("Lebronius", 100, 0);
         assertEquals(a.hpCurve(a.getLiv()), a.getHp());
     }
 }

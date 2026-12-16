@@ -18,6 +18,10 @@ public class Rat extends Entity {
     private static final double RAT_DEFAULT_EVASION = 0.10;
     private static final int RAT_BASE_HP = 40;
 
+    public static double getStepRat() {
+        return STEP_RAT;
+    }
+
     @Override
     public int getDefaultDamage () {
         return RAT_DEFAULT_DAMAGE;
@@ -41,7 +45,7 @@ public class Rat extends Entity {
             new Affinities(DEFAULT_RAT_NATURE, DEFAULT_RAT_SPIRIT, DEFAULT_RAT_COSMOS));
     }
     public Rat (String name, int liv) {
-        this(name, liv, STEP_RAT);
+        this(name, liv, getStepRat());
     }
     public Rat (String name) {
         this(name, 1);
