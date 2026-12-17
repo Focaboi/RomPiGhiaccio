@@ -1,6 +1,6 @@
 ## Impellente
-- [ ] assegnare ricompense in combat() per ogni esito
-- [ ] test combat mirati, anche sottometodi, tipo output e stato a seconda di varie casistiche
+- [ ] test combat con più nemici, provando varie azioni ed esiti. testando la correttezza delle ricompense
+- [ ] encounters testuali e primi nemici normali e predator
 - [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
 
 
