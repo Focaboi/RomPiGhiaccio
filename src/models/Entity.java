@@ -1,6 +1,20 @@
 package models;
 
-import combat.BattleUtils;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import enums.EnemyTier;
+import events.combat.Died;
+import interfaces.markers.CombatEvent;
+import models.actions.Action;
+import models.actions.core.BaseAttack;
+import models.actions.core.Flee;
+import models.stats.Affinities;
+import models.stats.Attributes;
 import utility.Dice;
 
 public abstract class Entity {
@@ -8,20 +22,32 @@ public abstract class Entity {
     private int liv;
     private int hpMax;
     private int hp;
-    private int baseDamage;
-    private double baseEvasion;
     private boolean alive;
+    private Attributes attributes;
+    private Affinities affinities;
+    private Map <String, Action> actions;
+    private EnemyTier tier;
+    private int xpReward;
 
-    private final double talentoVita;
-
-    private static final int BASE_HP_MAX = 80;
+    private final double hpTalent;
+    
+    private static final double DEFAULT_STEP = 0.0;
+    private static final int DEFAULT_STRENGTH = 0;
+    private static final int DEFAULT_DEXTERITY = 0;
+    private static final int DEFAULT_INTELLIGENCE = 0;
+    private static final int DEFAULT_NATURE = 0;
+    private static final int DEFAULT_SPIRIT = 0;
+    private static final int DEFAULT_COSMOS = 0;
+    private static final int BASE_HP_MAX = 10;
+    private static final int DEFAULT_DAMAGE = 10;
+    private static final double DEFAULT_EVASION = 0.0;
+    private static final EnemyTier DEFAULT_TIER = EnemyTier.GREGARIOUS;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
-    private static final int BASE_DMG = 10;
-    private static final double BASE_EVD = 0.0;
+    private static final int BASE_XP_REQ = 100;
 
-    public static double rollaTalentoVita (double step) { //lo scaling del calcolo, ogni +1 = 0.10, 0.20 ecc.
+    public static double rollHpTalent (double step) { //lo scaling del calcolo, ogni +1 = 0.10, 0.20 ecc.
         int tiro = Dice.roll(10);
         double modificatore = 0.0;
 
@@ -29,7 +55,24 @@ public abstract class Entity {
         if (tiro >  6) modificatore += (tiro-6)*step;
         return Math.max(0.1, 1 + modificatore); //non può mai scendere sotto 0.1, cioè il 10% degli hpMax
     }
-
+    protected static int xpCurve(int liv) {
+        if (liv <= 1) return 0;
+        return (int) (BASE_XP_REQ * Math.pow(liv, 1.5));
+    }
+    
+    public int getBaseDamage() {
+        int baseDamage = getDefaultDamage()*(1 + (getAttributes().getBaseStrength()/5));
+        return baseDamage;
+    }
+    public double getBaseEvasion() {
+        double baseEvasion = getDefaultEvasion() + (getAttributes().getBaseDexterity()*0.05);
+        if (baseEvasion >= MAX_EVASION)
+            return MAX_EVASION;
+        else if (baseEvasion <= MIN_EVASION)
+            return MIN_EVASION;
+        else
+            return baseEvasion;
+    }
 
     public String getName() {
         return name;
@@ -58,24 +101,12 @@ public abstract class Entity {
         return hp;
     }
     public void setHp(int hp) {
-        this.hp = hp;
-    }
-    public int getBaseDamage() {
-        return baseDamage;
-    }
-    public void setBaseDamage(int baseDamage) {
-        this.baseDamage = baseDamage;
-    }
-    public double getBaseEvasion() {
-        return baseEvasion;
-    }
-     public void setBaseEvasion(double evd) {
-        if (baseEvasion >= MAX_EVASION)
-            this.baseEvasion = MAX_EVASION;
-        else if (baseEvasion <= MIN_EVASION)
-            this.baseEvasion = MIN_EVASION;
-        else
-            this.baseEvasion = evd;
+        if (hp >= hpMax) 
+            this.hp = hpMax;
+        else if (hp <= 0) {
+            this.hp = 0;
+            setAlive(false);
+        } else this.hp = hp;
     }
     public boolean isAlive() {
         return alive;
@@ -83,71 +114,108 @@ public abstract class Entity {
     public void setAlive(boolean alive) {
         this.alive = alive;
     }
-
-    public int getLIV_CAP() {
-        return LIV_CAP;
+    public double getHpTalent() {
+        return hpTalent;
     }
-    public int getBASE_HP_MAX() {
+    public Attributes getAttributes() {
+        return attributes;
+    }
+    public Affinities getAffinities() {
+        return affinities;
+    }
+    public Map<String, Action> getActions () {
+        return Collections.unmodifiableMap(actions);
+    }
+    public EnemyTier getTier() {
+        return tier;
+    }
+    public void setTier(EnemyTier tier) {
+        this.tier = tier;
+        int xpCeil = xpCurve(this.liv + 1) - xpCurve(this.liv);
+        this.xpReward = (int) ((xpCeil / 10.0) * tier.getMultiplier());
+    }
+    public int getXpReward() {
+        return this.xpReward;
+    }
+
+
+    //Overridato per consentire ad ogni figlio di avere i propri parametri default
+    public int getBaseHpMax() {
         return BASE_HP_MAX;
     }
-    public double getTalentoVita() {
-        return talentoVita;
+    public int getDefaultDamage() {
+        return DEFAULT_DAMAGE;
     }
-    public static double getMAX_EVASION() {
+    public double getDefaultEvasion() {
+        return DEFAULT_EVASION;
+    }
+    public EnemyTier getDefaultTier() {
+        return DEFAULT_TIER;
+    }
+
+    public static int getLivCap() {
+        return LIV_CAP;
+    }
+    public static double getMaxEvasion() {
         return MAX_EVASION;
     }
-    public static double getMIN_EVASION() {
+    public static double getMinEvasion() {
         return MIN_EVASION;
-    }
-    public static int getBASE_DMG() {
-        return BASE_DMG;
-    }
-    public static double getBASE_EVD() {
-        return BASE_EVD;
     }
 
 
     //Constructor chain
-    public Entity (String name, int liv, double step, int baseDamage, double baseEvasion) {
-        if (step > 0.0) talentoVita = rollaTalentoVita(step);
-        else talentoVita = 1.0;
+    public Entity (String name, int liv, double step, Attributes attributes, Affinities affinities) {
+        if (step > 0.0) hpTalent = rollHpTalent(step);
+        else hpTalent = 1.0;
         this.name = name;
         setLiv(liv);
-        this.hpMax = Math.max(1, (int) Math.round(hpCurve(liv)*talentoVita)) ; //cast a int, hpMax rischiava di passare per double,
+        this.hpMax = Math.max(1, (int) Math.round(hpCurve(this.liv)*hpTalent)); //min 1 hpMax, a prescindere dalle riduzioni
         this.hp = this.hpMax;
-        this.baseDamage = baseDamage;
-        this.baseEvasion = baseEvasion;                                                  //minimo 1 hpMax, a prescindere dalle riduzioni
-        this.alive = true;                                   
-    }
-    public Entity(String name, int liv, int baseDamage, double baseEvasion) {
-        this(name,liv, 0.0, baseDamage, baseEvasion);
+        this.attributes = new Attributes(attributes.getBaseStrength(), attributes.getBaseDexterity(), attributes.getBaseIntelligence());
+        this.affinities = new Affinities(affinities.getBaseNature(), affinities.getBaseSpirit(), affinities.getBaseCosmos());                                                                              
+        this.alive = true;
+        this.actions = new LinkedHashMap<>();
+        learnAction(new BaseAttack());
+        learnAction(new Flee());
+        setTier(getDefaultTier());
     }
     public Entity(String name, int liv, double step) {
-        this(name, liv, step, BASE_DMG, BASE_EVD);
-    }
-    public Entity (String name, double step) {
-        this(name, 1, step, BASE_DMG, BASE_EVD);
+        this(name,liv, step, 
+            new Attributes(DEFAULT_STRENGTH, DEFAULT_DEXTERITY, DEFAULT_INTELLIGENCE),
+            new Affinities(DEFAULT_NATURE, DEFAULT_SPIRIT, DEFAULT_COSMOS));
     }
     public Entity(String name, int liv) {
-        this(name,liv, 0.0, BASE_DMG, BASE_EVD);
+        this(name, liv, DEFAULT_STEP);
     }
-    public Entity (String name) {
-        this(name,1);
+    public Entity(String name) {
+        this(name, 1);
     }
     
     public int hpCurve (int liv) {
-        return (int) (BASE_HP_MAX * Math.pow(liv, 1.5));
+        return (int) (getBaseHpMax() * Math.pow(liv, 1.5));
     }
 
-    public void takeDamage (int dmg) {
+
+    //metodi
+    @Override
+    public String toString() { // baby tier reflection, evito di dover fare override in ogni sottoclasse
+        String classe = getClass().getSimpleName();
+        return getName() + ", " + classe + ", liv: " + getLiv() + "\n   " + getHp() +"/" + getHpMax() + " HP";
+    }
+
+    public List<CombatEvent> takeDamage (int dmg) {
+        List<CombatEvent> events = new ArrayList<>();
+        if (!isAlive() || dmg <= 0) return events;
         if (getHp() <= dmg) {
             setAlive(false);
             setHp (0);
-            return;
+            events.add(new Died(this));
+            return events;
         }
         setHp(getHp() - dmg);
+        return events;
     }
-
     public boolean evade() {
         int success = 100 - (int) (getBaseEvasion()*100);
         int roll = Dice.roll(100);
@@ -155,14 +223,61 @@ public abstract class Entity {
         else return false;
     }
 
-    public void baseAttack (Entity target) {
-        if (target.evade()) {
-            System.out.println("il bersaglio, "+target.getName()+" schiva l'attacco.");
+    public List<Action> hasAvailableActions () {
+        List<Action> actions = new ArrayList<>();
+        for (Action a : getActions().values()) {
+            if (a.getCdResidual() == 0 && a.getCtResidual() == -1) actions.add(a);
+        }
+        if (actions.isEmpty()) return null;
+        return actions;
+    }
+    public boolean isReady () {
+        return (getCurrent() == null && hasAvailableActions() != null);
+    }
+    public Map <String, Action> getAvailable() { //per ora solo cooldown esaurito
+        Map <String, Action> m = new HashMap<>();
+        for (Action a: getActions().values()) 
+            if (a.getCdResidual() == 0) m.put(a.getClass().getSimpleName(), a);
+        return m;
+    }
+    public Action getCurrent() {
+        for (Action a: this.getActions().values()) if (a.getCtResidual() > 0) return a;
+        return null;
+    }
+    public void learnAction (Action action) {
+        String key = action.getClass().getSimpleName();
+        if (actions.containsKey(key)) {
+            System.out.println(this.getName()+" conosce già questa azione.");
             return;
         }
-        else {
-            BattleUtils.dealDamage(baseDamage, target);
-            System.out.println(getName()+" colpisce il bersaglio per "+getBaseDamage()+" danni");
-        } 
+        action.initializeOwner(this);
+        actions.put(key, action);
+    }
+    public Action getToBeResolved() {
+        List<Action> actions = new ArrayList<>(getActions().values());
+        for (Action a: actions) {
+            if (a.getCtResidual() == 0) return a;
+        }
+        return null;
+    }
+
+    //temporaneo per scegliere sempre attacco base
+    public Action autoChoose (Entity target) {
+        if (getAvailable().isEmpty()) return null;
+        Action a = getAvailable().get("BaseAttack");
+        if (a == null) return null;
+        a.setCdResidual(a.getCooldown());
+        a.setCtResidual(a.getCastTime());
+        //impostazione bersaglio, se single target un singolo bersaglio
+        List<Entity> targets = new ArrayList<>();
+        targets.add(target);
+        a.setTarget(targets);
+        return a; 
+    }
+
+    public void decreaseTimers (int time) {
+        for (Action a: getActions().values()) {
+            a.timePass(time);
+        }
     }
 }

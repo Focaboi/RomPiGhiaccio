@@ -1,28 +1,37 @@
 package models.adventurers;
 
+import models.stats.Affinities;
+import models.stats.Attributes;
+
 public class Warrior extends Hero{
 
-    // Constructor chain
-    public Warrior (String name, int liv, double step) {
-        super(name, liv, step);
-    }
-    public Warrior (String name, double step) {
-        this(name, 1, step);
-    }
-    public Warrior (String name, int liv) {
-        this(name,liv, getStepHpHeroes());
-    }
-    public Warrior (String name) {
-        this(name,1, getStepHpHeroes());
-    }
+    private static final int DEFAULT_WARRIOR_STRENGTH = 1;
+    private static final int DEFAULT_WARRIOR_DEXTERITY = 1;
+    private static final int DEFAULT_WARRIOR_INTELLIGENCE = 0;
+    private static final int DEFAULT_WARRIOR_NATURE = 0;
+    private static final int DEFAULT_WARRIOR_SPIRIT = -1;
+    private static final int DEFAULT_WARRIOR_COSMOS = 2;
+
+    private static final int WARRIOR_BASE_HP = 80;
 
     @Override
-    public void train () {
-        String messaggio = (this.getLiv() + 1)> getLIV_CAP() ?
-        "Questo "+ this.getClass().getSimpleName() + " ha già raggiunto il massimo del suo potenziale\n"                :
-        this.getClass().getSimpleName() + " brandisce la sua spada concentrandosi sulla propria tecnica\n+1 livello!\n" ;
+    public int getBaseHpMax() {
+        return WARRIOR_BASE_HP;
+    }
 
-        System.out.println(messaggio);
-        this.setLiv(this.getLiv() + 1);
+    // Constructor chain
+    public Warrior (String name, int liv, double step, Attributes attributes, Affinities affinities) {
+        super (name, liv, step, attributes, affinities);
+    }
+    public Warrior (String name, int liv, double step) {
+        this(name, liv, step,
+            new Attributes(DEFAULT_WARRIOR_STRENGTH, DEFAULT_WARRIOR_DEXTERITY, DEFAULT_WARRIOR_INTELLIGENCE),
+            new Affinities(DEFAULT_WARRIOR_NATURE, DEFAULT_WARRIOR_SPIRIT, DEFAULT_WARRIOR_COSMOS));
+    }
+    public Warrior (String name, int liv) {
+        this(name, liv, getStepHeroes());
+    }
+    public Warrior (String name) {
+        this(name, 1);
     }
 }
