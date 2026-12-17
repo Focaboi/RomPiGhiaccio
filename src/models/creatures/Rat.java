@@ -1,5 +1,6 @@
 package models.creatures;
 
+import enums.EnemyTier;
 import models.Entity;
 import models.stats.Affinities;
 import models.stats.Attributes;
@@ -12,6 +13,7 @@ public class Rat extends Entity {
     private static final int DEFAULT_RAT_NATURE = 2;
     private static final int DEFAULT_RAT_SPIRIT = -1;
     private static final int DEFAULT_RAT_COSMOS = 0;
+    private static final EnemyTier DEFAULT_RAT_TIER = EnemyTier.PREY;
 
     private static final double STEP_RAT = 0.375; // un ratto può arrivare ad avere +- 150% di vita base
     private static final int RAT_DEFAULT_DAMAGE = 12;
@@ -33,6 +35,10 @@ public class Rat extends Entity {
     @Override
     public int getBaseHpMax() { //il metodo CurveHp è dentro il costruttore di Entity
         return RAT_BASE_HP;
+    }
+    @Override
+    public EnemyTier getDefaultTier() {
+        return DEFAULT_RAT_TIER;
     }
 
     // Constructor chain

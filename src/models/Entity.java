@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import enums.EnemyTier;
 import events.combat.Died;
 import interfaces.markers.CombatEvent;
 import models.actions.Action;
@@ -25,6 +26,8 @@ public abstract class Entity {
     private Attributes attributes;
     private Affinities affinities;
     private Map <String, Action> actions;
+    private EnemyTier tier;
+    private int xpReward;
 
     private final double hpTalent;
     
@@ -38,10 +41,11 @@ public abstract class Entity {
     private static final int BASE_HP_MAX = 10;
     private static final int DEFAULT_DAMAGE = 10;
     private static final double DEFAULT_EVASION = 0.0;
-    private static final int DEFAULT_REWARD_XP = 1000;
+    private static final EnemyTier DEFAULT_TIER = EnemyTier.GREGARIOUS;
     private static final int LIV_CAP = 100;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
+    private static final int BASE_XP_REQ = 100;
 
     public static double rollHpTalent (double step) { //lo scaling del calcolo, ogni +1 = 0.10, 0.20 ecc.
         int tiro = Dice.roll(10);
@@ -50,6 +54,10 @@ public abstract class Entity {
         if (tiro <= 4) modificatore -= (5-tiro)*step;
         if (tiro >  6) modificatore += (tiro-6)*step;
         return Math.max(0.1, 1 + modificatore); //non può mai scendere sotto 0.1, cioè il 10% degli hpMax
+    }
+    protected static int xpCurve(int liv) {
+        if (liv <= 1) return 0;
+        return (int) (BASE_XP_REQ * Math.pow(liv, 1.5));
     }
     
     public int getBaseDamage() {
@@ -118,6 +126,18 @@ public abstract class Entity {
     public Map<String, Action> getActions () {
         return Collections.unmodifiableMap(actions);
     }
+    public EnemyTier getTier() {
+        return tier;
+    }
+    public void setTier(EnemyTier tier) {
+        this.tier = tier;
+        int xpCeil = xpCurve(this.liv + 1) - xpCurve(this.liv);
+        this.xpReward = (int) ((xpCeil / 10.0) * tier.getMultiplier());
+    }
+    public int getXpReward() {
+        return this.xpReward;
+    }
+
 
     //Overridato per consentire ad ogni figlio di avere i propri parametri default
     public int getBaseHpMax() {
@@ -128,6 +148,9 @@ public abstract class Entity {
     }
     public double getDefaultEvasion() {
         return DEFAULT_EVASION;
+    }
+    public EnemyTier getDefaultTier() {
+        return DEFAULT_TIER;
     }
 
     public static int getLivCap() {
@@ -155,6 +178,7 @@ public abstract class Entity {
         this.actions = new LinkedHashMap<>();
         learnAction(new BaseAttack());
         learnAction(new Flee());
+        setTier(getDefaultTier());
     }
     public Entity(String name, int liv, double step) {
         this(name,liv, step, 

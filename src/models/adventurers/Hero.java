@@ -16,7 +16,6 @@ public abstract class Hero extends Entity implements Trainable {
     private final Inventory inventory;
     
     private static final double STEP_HEROES = 0.075;
-    private static final int BASE_XP_REQ = 100;
 
     
     public static double getStepHeroes() {
@@ -78,10 +77,6 @@ public abstract class Hero extends Entity implements Trainable {
         message += getInventory().showItems() + "\n";
         message += "Il carico attuale è di " + getInventory().getLoad()/1000.0 + "Kg";
         return message;
-    }
-
-    private int xpCurve (int liv) {
-        return (int) (BASE_XP_REQ * Math.pow(liv, 1.5));
     }
 
     public void consume(Consumable item) { //così posso chiamare più naturalmente la consumezione

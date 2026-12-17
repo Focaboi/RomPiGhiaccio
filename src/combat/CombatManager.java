@@ -131,6 +131,7 @@ public class CombatManager {
         environmentSide.addAll(environment);
         List<Entity> all = new ArrayList<>(playerSide);
         all.addAll(environmentSide);
+        int totalRewardXp = 0;
 
         // condizioni affinchè sia considerabile un combattimento in corso
         while (player.isAlive() && playerSide.contains(player) && !environmentSide.isEmpty()) {
@@ -157,6 +158,10 @@ public class CombatManager {
             }
             // scrematura morti/fughe
             playerSide.retainAll(survivors(playerSide));
+            for (Entity e: environmentSide) {
+                if (!e.isAlive()) totalRewardXp += e.getXpReward();
+                else if (hasEscaped(e)) totalRewardXp += ((int) e.getXpReward()*0.2);
+            }
             environmentSide.retainAll(survivors(environmentSide));
         }
         playerSide.clear();
@@ -168,16 +173,16 @@ public class CombatManager {
             events.add(new CombatEnded(CombatOutcome.DEFEAT));
         } else if (hasEscaped(player)) {
             events.add(new CombatEnded(CombatOutcome.PLAYER_FLED));
-            heroPlayer.gainXp(rewardXp*0.1);
+            heroPlayer.gainXp((int) (totalRewardXp * 0.1));
         } else if (enemiesEscaped(player) > 0) {
             events.add(new CombatEnded(CombatOutcome.ENEMY_FLED));
-            heroPlayer.gainXp(rewardXp*0.2);
+            heroPlayer.gainXp(totalRewardXp);
         } else if (HasBeenDamaged(player)) {
             events.add(new CombatEnded(CombatOutcome.VICTORY));
-            heroPlayer.gainXp(rewardXp);
+            heroPlayer.gainXp(totalRewardXp);
         } else {
             events.add(new CombatEnded(CombatOutcome.FLAWLESS_VICTORY));
-            heroPlayer.gainXp(rewardXp*1.2);
+            heroPlayer.gainXp((int) (totalRewardXp * 1.2));
         }
     }
 
