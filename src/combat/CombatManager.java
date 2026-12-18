@@ -142,7 +142,8 @@ public class CombatManager {
                 toBePrompted.addAll(ready(environmentSide));
                 while (!toBePrompted.isEmpty()) {
                     Entity playing = toBePrompted.get(0);
-                    if (party.contains(playing)) {
+                    if (playerSide.contains(playing)) {
+                        System.out.println(playing.getName() + ", è il tuo turno");
                         Action choice = playerController.chooseAction(playing);
                         if (choice == null) {
                             toBePrompted.remove(0); //skippa la scelta per questo turno e procede
@@ -175,6 +176,8 @@ public class CombatManager {
                 else if (hasEscaped(e)) totalRewardXp += ((int) e.getXpReward()*0.2);
             }
             environmentSide.retainAll(survivors(environmentSide));
+            all.clear();
+            all.addAll(playerSide); all.addAll(environmentSide);
         }
         playerSide.clear();
         environmentSide.clear();
@@ -186,7 +189,7 @@ public class CombatManager {
         } else if (hasEscaped(player)) {
             events.add(new CombatEnded(CombatOutcome.PLAYER_FLED));
             heroPlayer.gainXp((int) (totalRewardXp * 0.1));
-        } else if (enemiesEscaped(player) > 0) {
+        } else if (enemiesEscaped(environment) > 0) {
             events.add(new CombatEnded(CombatOutcome.ENEMY_FLED));
             heroPlayer.gainXp(totalRewardXp);
         } else if (HasBeenDamaged(player)) {
@@ -215,10 +218,10 @@ public class CombatManager {
         return false;
     }
 
-    public int enemiesEscaped(Entity player) {
+    public int enemiesEscaped(List <Entity> enemies) {
         int c = 0;
         for (CombatEvent event : events) {
-            if (event instanceof Escaped escaped && escaped.entity() != (player))
+            if (event instanceof Escaped escaped && enemies.contains(escaped.entity()))
                 c += 1;
         }
         return c;
