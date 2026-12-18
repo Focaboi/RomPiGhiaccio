@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import enums.PossibleTarget;
 import interfaces.markers.CombatEvent;
 import models.Entity;
 import models.stats.AffinityRequirement;
@@ -18,6 +19,8 @@ abstract public class Action {
     private AffinityRequirement affinityReq;
     private Entity owner = null;
     private List<Entity> target = null;
+
+    private static final PossibleTarget DEFAULT_PT = PossibleTarget.ALL;
 
     public static final int MIN_TIME_DELAY = 1;
     public static final int CT_READY = -1; //valore sentinella: l'azione non è in casting, ne ha appena finito, dopo la risoluzione torna a -1
@@ -70,6 +73,9 @@ abstract public class Action {
         if (entity == null) return false;
         target.clear();
         return (target.add(entity));
+    }
+    public PossibleTarget getDefaultPT() {
+        return DEFAULT_PT;
     }
 
     public AttributeRequirement getAttributeReq() {

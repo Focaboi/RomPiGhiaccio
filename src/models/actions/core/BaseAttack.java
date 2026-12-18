@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import combat.BattleUtils;
+import enums.PossibleTarget;
 import events.combat.DamageDealt;
 import events.combat.DamageEvaded;
 import interfaces.markers.CombatEvent;
@@ -13,6 +14,7 @@ public class BaseAttack extends Action {
 
     private static final int DEFAULT_CD = 20;
     private static final int DEFAULT_CAST_TIME = 50;
+    private static final PossibleTarget DEFAULT_BASEATTACK_PT = PossibleTarget.ALL;
 
     @Override
     public int getCastTime () {
@@ -25,6 +27,10 @@ public class BaseAttack extends Action {
         int t = DEFAULT_CD;
         int intel = getOwner().getAttributes().getIntelligence();
         return Math.max((int)(2*t -(0.2*t*intel)),MIN_TIME_DELAY);
+    }
+    @Override
+    public PossibleTarget getDefaultPT() {
+        return DEFAULT_BASEATTACK_PT;
     }
 
     public BaseAttack () {

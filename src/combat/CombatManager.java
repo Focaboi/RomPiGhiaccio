@@ -6,6 +6,7 @@ import java.util.List;
 
 import controller.Player;
 import enums.CombatOutcome;
+import enums.PossibleTarget;
 import events.combat.CombatEnded;
 import events.combat.CombatStarted;
 import events.combat.DamageDealt;
@@ -141,7 +142,18 @@ public class CombatManager {
                 toBePrompted.addAll(ready(environmentSide));
                 while (!toBePrompted.isEmpty()) {
                     Entity playing = toBePrompted.get(0);
-                    if (party.contains(playing)) playerController.chooseAction(playing, getAll());
+                    if (party.contains(playing)) {
+                        Action choice = playerController.chooseAction(playing);
+                        if (choice == null) {
+                            toBePrompted.remove(0); //skippa la scelta per questo turno e procede
+                            continue;
+                        }
+                        PossibleTarget pool = choice.getDefaultPT();
+                        if (pool == PossibleTarget.ALL) playerController.chooseTarget(choice, getAll());
+                        else if (pool == PossibleTarget.ENEMIES) playerController.chooseTarget(choice, opposingTeam(playing));
+                        else if (pool == PossibleTarget.ALLIES) playerController.chooseTarget(choice, sameTeam(playing));
+                        else if (pool == PossibleTarget.SELF) choice.setSingleTarget(playing);
+                    }
                     else playing.autoChoose(opposingTeam(playing).get(0)); // sceglie il target, da incorporare ad un AI o ad una classe
                     toBePrompted.remove(0);
                 }

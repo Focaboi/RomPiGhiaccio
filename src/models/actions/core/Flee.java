@@ -3,6 +3,7 @@ package models.actions.core;
 import java.util.ArrayList;
 import java.util.List;
 
+import enums.PossibleTarget;
 import events.combat.Escaped;
 import interfaces.markers.CombatEvent;
 import models.Entity;
@@ -13,6 +14,7 @@ public class Flee extends Action {
     
     private static final int DEFAULT_CD = MIN_TIME_DELAY;
     private static final int DEFAULT_CAST_TIME = 200;
+    private static final PossibleTarget DEFAULT_FLEE_PT = PossibleTarget.ENEMIES;
 
     public static final int DEX_GAP_SUCCESS = 5; //per scappare sicuramente
 
@@ -21,7 +23,11 @@ public class Flee extends Action {
         int t = DEFAULT_CAST_TIME;
         int dex = getOwner().getAttributes().getDexterity();
         return Math.max((int)(2.5*t -(0.2*t*dex)),MIN_TIME_DELAY);
-    }  
+    }
+    @Override
+    public PossibleTarget getDefaultPT() {
+        return DEFAULT_FLEE_PT;
+    }
 
     public Flee () {
         super(DEFAULT_CD, DEFAULT_CAST_TIME, null, null);

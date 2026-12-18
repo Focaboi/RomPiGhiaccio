@@ -42,7 +42,7 @@ public abstract class Entity {
     private static final int DEFAULT_DAMAGE = 10;
     private static final double DEFAULT_EVASION = 0.0;
     private static final EnemyTier DEFAULT_TIER = EnemyTier.GREGARIOUS;
-    private static final int LIV_CAP = 100;
+    private static final int LIV_CAP = 20;
     private static final double MAX_EVASION = 1.0;
     private static final double MIN_EVASION = 0.0;
     private static final int BASE_XP_REQ = 100;

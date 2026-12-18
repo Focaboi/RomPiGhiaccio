@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 import models.Entity;
 import models.actions.Action;
+import models.actions.core.Flee;
 
 public class Player {
 
@@ -27,8 +28,9 @@ public class Player {
         }
     }
 
-    public Action chooseAction(Entity e, List<Entity> fighters) {
+    public Action chooseAction(Entity e) {
         int c = 0;
+        //lista azioni disponibili
         for (Action a : e.getAvailable().values()) {
             c += 1;
             System.out.println(c + ") " + a.toString() + "\n");
@@ -45,11 +47,25 @@ public class Player {
         Action result = e.getAvailable().values().stream().skip(choice - 1).findFirst().orElse(null);
         clearConsole();
 
-        c = 0;
+        return result;
+    }
+
+    public Action chooseTarget(Action action, List<Entity> fighters) {
+        if (action == null) return null;
+        if (action instanceof Flee) {
+            action.setTarget(fighters);
+            action.setCdResidual(action.getCooldown());
+            action.setCtResidual(action.getCastTime());
+            return action;
+        }
+
+        //lista bersagli
+        int c = 0;
         for (Entity entity : fighters) {
             c += 1;
             System.out.println(c + ") " + entity.toString() + "\n");
         }
+        int choice = -1;
         System.out.println("Seleziona un bersaglio tra quelli disponibili, 0 -> nessuna scelta");
         choice = -1;
         do {
@@ -58,11 +74,12 @@ public class Player {
             } catch (NumberFormatException ex) {}
         } while (choice > c || choice < 0);
         if (choice == 0) return null;
-        result.setSingleTarget(fighters.get(choice - 1));
-        result.setCdResidual(result.getCooldown());
-        result.setCtResidual(result.getCastTime());
+        action.setSingleTarget(fighters.get(choice - 1));
+        action.setCdResidual(action.getCooldown());
+        action.setCtResidual(action.getCastTime());
         clearConsole();
         for (Entity entity : fighters) System.out.println(entity.toString() + "\n");
-        return result;
+        return action;
     }
+
 }
