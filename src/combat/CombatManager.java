@@ -158,6 +158,7 @@ public class CombatManager {
                     else playing.autoChoose(opposingTeam(playing).get(0)); // sceglie il target, da incorporare ad un AI o ad una classe
                     toBePrompted.remove(0);
                 }
+                if (toBePrompted.isEmpty()) break;
             }
             int min = minCastTime(playerSide, environmentSide);
             int t = (min != SENTINEL_TIME) ? min : 0;

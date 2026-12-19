@@ -33,16 +33,17 @@ public class Player {
         //lista azioni disponibili
         for (Action a : e.getAvailable().values()) {
             c += 1;
-            System.out.println(c + ") " + a.toString() + "\n");
+            System.out.println(c + ") " + a.toString());
         }
+        System.out.println((c+1) + ") " + "Salta il turno\n");
         System.out.println("Seleziona un'abilità tra quelle disponibili, 0 -> nessuna scelta");
         int choice = -1;
         do {
             try {
                 choice = Integer.parseInt(input.next());
             } catch (NumberFormatException ex) {}
-        } while (choice > c || choice < 0);
-        if (choice == 0) return null;
+        } while (choice > c + 1 || choice <= 0);
+        if (choice == c+1) return null;
         
         Action result = e.getAvailable().values().stream().skip(choice - 1).findFirst().orElse(null);
         clearConsole();
@@ -63,8 +64,9 @@ public class Player {
         int c = 0;
         for (Entity entity : fighters) {
             c += 1;
-            System.out.println(c + ") " + entity.toString() + "\n");
+            System.out.println(c + ") " + entity.toString());
         }
+        System.out.println((c+1) + ") " + "Salta il turno\n");
         int choice = -1;
         System.out.println("Seleziona un bersaglio tra quelli disponibili, 0 -> nessuna scelta");
         choice = -1;
@@ -72,8 +74,8 @@ public class Player {
             try {
                 choice = Integer.parseInt(input.next());
             } catch (NumberFormatException ex) {}
-        } while (choice > c || choice < 0);
-        if (choice == 0) return null;
+        } while (choice > c+1 || choice <= 0);
+        if (choice == c+1) return null;
         action.setSingleTarget(fighters.get(choice - 1));
         action.setCdResidual(action.getCooldown());
         action.setCtResidual(action.getCastTime());
