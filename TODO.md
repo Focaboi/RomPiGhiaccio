@@ -1,8 +1,18 @@
 ## Impellente
-- [ ] test combat con più nemici, provando varie azioni ed esiti. testando la correttezza delle ricompense
-- [ ] encounters testuali e primi nemici normali e predator
-- [ ] Definire una prima bozza di generazione procedurale per incontri o stanze della run
+- [ ] sostituire stampe con eventi
+- [ ] combat in FSM Finite State Machine, 3 metodi con responsabilità diverse: 
+        - startCombat(party, environment): setta stato, utile per pausa tattica (PAUSED O RUNNING, a seconda)
+        - update(int dt)
+        - assignAction(Entity actor, Action action, List<Entity> targets)
+- [ ] finestra swing con "avanza di un passo" che chiama solo update(10), stampa eventi in una "JTextArea"
+- [ ] pulsanti azione
+- [ ] test correttezza ricompense
 
+## Direzione generale
+- [ ] mappa e map manager
+- [ ] encounters non combat e encounter manager (che chiami combat manager se necessario, ma più ampio, può chiamare anche shop o encounters testuali)
+- [ ] generazione procedurale per layout mappa ed encounters
+- [ ] valùta e ottenimento/drop oggetti
 
 ## COMMIT STANDARD
 - feat      : feature
