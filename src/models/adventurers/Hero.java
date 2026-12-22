@@ -2,6 +2,7 @@ package models.adventurers;
 
 import interfaces.Consumable;
 import interfaces.Trainable;
+import interfaces.markers.InventoryEvent;
 import models.Entity;
 import models.items.Inventory;
 import models.items.Item;
@@ -64,19 +65,12 @@ public abstract class Hero extends Entity implements Trainable {
         return c + " " + getName() + " liv: " + getLiv() + "\n   " + getHp() +"/" + getHpMax() + " HP";
     }
 
-    public void pick(Item item) {
-        getInventory().addItem(item);
+    public InventoryEvent pick(Item item) {
+        return getInventory().addItem(item);
     }
 
-    public void drop(Item item) {
-        getInventory().removeItem(item);
-    }
-
-    public String showInventory() {
-        String message ="";
-        message += getInventory().showItems() + "\n";
-        message += "Il carico attuale è di " + getInventory().getLoad()/1000.0 + "Kg";
-        return message;
+    public InventoryEvent drop(Item item) {
+        return getInventory().removeItem(item);
     }
 
     public void consume(Consumable item) { //così posso chiamare più naturalmente la consumezione

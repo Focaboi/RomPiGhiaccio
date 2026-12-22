@@ -3,6 +3,10 @@ package models.items;
 import java.util.ArrayList;
 import java.util.List;
 
+import events.InvalidInventoryInteraction;
+import events.InventoryInteraction;
+import interfaces.markers.InventoryEvent;
+
 public class Inventory {
 
     private static final double MAX_LOAD = 30000;
@@ -19,36 +23,29 @@ public class Inventory {
     private void setLoad(double currentLoad) {
         this.currentLoad = currentLoad;
     }
+
+    public List<Item> getItems () {
+        return items;
+    }
     
     public Inventory() {
         this.items = new ArrayList<>();
         setLoad(0);
     }
 
-    public String showItems() {
-        String message ="";
-        for (Item i : items) {
-            message += i.toString();
-        }
-        return message;
-    }
-
-    public void addItem(Item item) {
-        if (item == null) {
-            System.out.println("Impossibile aggiungere un oggetto nullo.");
-            return;
-        }
+    public InventoryEvent addItem(Item item) {
+        if (item == null) return new InvalidInventoryInteraction("oggetto nullo");
         if (item.getWeight() + getLoad() <= getMaxWeight()) {
             items.add(item);
             setLoad(currentLoad + item.getWeight());
-        } else
-            System.out.println("il peso trasportabile non può eccedere i 30 Kg");
+            return new InventoryInteraction();
+        } else return new InvalidInventoryInteraction("l'oggetto eccede i "+ MAX_LOAD/1000 + " Kg");
     }
 
-    public void removeItem(Item item) {
-        if (items.remove(item))
+    public InventoryEvent removeItem(Item item) {
+        if (items.remove(item)) {
             setLoad(currentLoad - item.getWeight()); // sfrutta il booleano e i cicli nativi del remove
-        else
-            System.out.println("Oggetto non presente nell'inventario.");
+            return new InventoryInteraction();
+        } else return new InvalidInventoryInteraction("rimozione fallita");
     }
 }

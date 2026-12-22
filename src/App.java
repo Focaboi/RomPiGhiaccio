@@ -10,9 +10,9 @@ import models.creatures.Rat;
 public class App {
     public static void main(String[] args) throws Exception {
         
-        Mage a1 = new Mage("Rudeus", 5, 0);
+        Mage a1 = new Mage("Rudeus", 2, 0);
         Rat a2 = new Rat("JeanPhilippe");
-        Rat b1 = new Rat("Goopey", 1);
+        Rat b1 = new Rat("Goopey", 3);
         Rat b2 = new Rat("glubTubbasWepple");
         b1.setTier(EnemyTier.SENTIENT);
         List<Entity> party = new ArrayList<>();
