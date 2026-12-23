@@ -1,6 +1,7 @@
 package models.items;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import events.InvalidInventoryInteraction;
@@ -25,7 +26,7 @@ public class Inventory {
     }
 
     public List<Item> getItems () {
-        return items;
+        return Collections.unmodifiableList(items);
     }
     
     public Inventory() {

@@ -2,5 +2,5 @@ package interfaces;
 
 public interface Trainable {
 
-    public void train ();
+    public int train ();
 }

@@ -1,5 +1,6 @@
 package models.adventurers;
 
+import events.LevelUp;
 import interfaces.Consumable;
 import interfaces.Trainable;
 import interfaces.markers.InventoryEvent;
@@ -87,21 +88,21 @@ public abstract class Hero extends Entity implements Trainable {
         }
     }
 
-    public void levelUp () {
-        if (getLiv() >= getLivCap()) return;
+    public LevelUp levelUp () {
+        if (getLiv() >= getLivCap()) return null;
 
         int newLiv = getLiv() + 1;
     
-        System.out.println(getName()+" sale di livello.");
         setLiv(newLiv);
         setHpMax((int) Math.round(hpCurve(newLiv)*getHpTalent())); // levelup NON cura il pg
         setXpCeil(xpCurve(newLiv));
+        return new LevelUp(this);
     }
     
     @Override
-    public void train () {
+    public int train () {
         int xp = (int)(getXp()*trainMult);
-        System.out.println(getName() + " ha ottenuto "+ xp +" xp");
         gainXp(xp);
+        return xp;
     }
 }

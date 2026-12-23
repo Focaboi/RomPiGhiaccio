@@ -56,7 +56,6 @@ public abstract class Entity {
         return Math.max(0.1, 1 + modificatore); //non può mai scendere sotto 0.1, cioè il 10% degli hpMax
     }
     protected static int xpCurve(int liv) {
-        if (liv <= 1) return 0;
         return (int) (BASE_XP_REQ * Math.pow(liv, 1.5));
     }
     
