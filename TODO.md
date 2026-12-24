@@ -1,5 +1,6 @@
 ## Impellente
-- [ ] sostituire stampe con eventi
+- [ ] sostituire stampe con eventi, PlayerController: logica attuale in un service o nei model, graficazione in ConsoleCombatView
+- [ ] stilare SwingCombatView
 - [ ] combat in FSM Finite State Machine, 3 metodi con responsabilità diverse: 
         - startCombat(party, environment): setta stato, utile per pausa tattica (PAUSED O RUNNING, a seconda)
         - update(int dt)

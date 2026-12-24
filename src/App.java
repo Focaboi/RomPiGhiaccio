@@ -20,9 +20,8 @@ public class App {
         party.add(a1); party.add(a2);
         environment.add(b1); environment.add(b2);
         CombatManager sistem = new CombatManager();
-        System.out.println("il livello di "+ a1.getName() + " è: "+a1.getLiv());
         sistem.combat(party, environment);
         System.out.println(sistem.getEvents().getLast());
-        System.out.println("il livello di "+ a1.getName() + " è: "+a1.getLiv());
+        
     }
 }
