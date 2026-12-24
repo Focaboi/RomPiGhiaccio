@@ -243,14 +243,12 @@ public abstract class Entity {
         for (Action a: this.getActions().values()) if (a.getCtResidual() > 0) return a;
         return null;
     }
-    public void learnAction (Action action) {
+    public boolean learnAction (Action action) {
         String key = action.getClass().getSimpleName();
-        if (actions.containsKey(key)) {
-            System.out.println(this.getName()+" conosce già questa azione.");
-            return;
-        }
+        if (actions.containsKey(key)) return false;
         action.initializeOwner(this);
         actions.put(key, action);
+        return true;
     }
     public Action getToBeResolved() {
         List<Action> actions = new ArrayList<>(getActions().values());

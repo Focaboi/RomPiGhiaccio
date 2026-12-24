@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import controller.Player;
+import controller.PlayerController;
 import enums.CombatOutcome;
 import enums.PossibleTarget;
 import events.combat.CombatEnded;
@@ -24,7 +24,7 @@ public class CombatManager {
     private List<CombatEvent> events;
 
     //Dipendenza
-    private Player playerController; 
+    private PlayerController playerController; 
 
     private final static int SENTINEL_TIME = 10000;
 
@@ -55,7 +55,7 @@ public class CombatManager {
         this.playerSide = new ArrayList<>();
         this.environmentSide = new ArrayList<>();
         this.events = new ArrayList<>();
-        this.playerController = new Player();
+        this.playerController = new PlayerController();
     }
 
     // metodi

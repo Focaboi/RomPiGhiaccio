@@ -7,25 +7,11 @@ import models.Entity;
 import models.actions.Action;
 import models.actions.core.Flee;
 
-public class Player {
+public class PlayerController {
 
     Scanner input = new Scanner(System.in);
    
-    public Player () {
-    }
-
-    public static void clearConsole() {
-        try {
-                if (System.getProperty("os.name").contains("Windows")) {
-                    new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-                } else {
-                    System.out.print("\033[H\033[2J");
-                    System.out.flush();
-                }
-        } catch (Exception ex) {
-                // Fallback se fallisce
-                for (int i = 0; i < 50; i++) System.out.println();
-        }
+    public PlayerController () {
     }
 
     public Action chooseAction(Entity e) {
@@ -42,12 +28,10 @@ public class Player {
             try {
                 choice = Integer.parseInt(input.next());
             } catch (NumberFormatException ex) {}
-        } while (choice > c + 1 || choice <= 0);
+        } while (choice > c + 1 || choice < 0);
         if (choice == c+1) return null;
         
         Action result = e.getAvailable().values().stream().skip(choice - 1).findFirst().orElse(null);
-        clearConsole();
-
         return result;
     }
 
@@ -74,12 +58,11 @@ public class Player {
             try {
                 choice = Integer.parseInt(input.next());
             } catch (NumberFormatException ex) {}
-        } while (choice > c+1 || choice <= 0);
+        } while (choice > c+1 || choice < 0);
         if (choice == c+1) return null;
         action.setSingleTarget(fighters.get(choice - 1));
         action.setCdResidual(action.getCooldown());
         action.setCtResidual(action.getCastTime());
-        clearConsole();
         for (Entity entity : fighters) System.out.println(entity.toString() + "\n");
         return action;
     }
